@@ -27,10 +27,12 @@ function App() {
     <Layout>
       <Box
         sx={{
+          flex: 1,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "flex-start",
+          my: 4,
         }}
       >
         <Card sx={{ minWidth: 320 }}>

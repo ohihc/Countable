@@ -4,6 +4,8 @@ import Container from "@mui/material/Container";
 
 import logo from "../../assets/countable-logo-light.svg";
 import { Footer } from "./footer";
+import { Stack } from "@mui/material";
+import { HistoryMenu } from "./history-menu";
 
 export const Layout = ({ children }: { children: React.ReactNode }) => {
   return (
@@ -16,7 +18,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
       }}
     >
       <AppBar
-        position="static"
+        position="fixed"
         sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
       >
         <Container maxWidth="xl">
@@ -30,7 +32,14 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
           </a>
         </Container>
       </AppBar>
-      <Box sx={{ padding: 4, flex: 1 }}>{children}</Box>
+      <Box sx={{ flex: 1, display: "flex", mt: 10 }}>
+        <Stack direction="row" sx={{ flex: 1, height: "100%" }}>
+          <HistoryMenu />
+          <Box sx={{ display: "flex", flex: 1, maxHeight: "100%" }}>
+            {children}
+          </Box>
+        </Stack>
+      </Box>
       <Footer />
     </Box>
   );
