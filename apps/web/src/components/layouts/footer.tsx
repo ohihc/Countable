@@ -16,7 +16,7 @@ export const Footer = () => {
         zIndex: (theme) => theme.zIndex.drawer + 1,
       }}
     >
-      <Container maxWidth="xl">
+      <Container maxWidth={false}>
         <Stack
           direction={{ xs: "column", sm: "row" }}
           spacing={2}

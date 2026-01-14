@@ -1,15 +1,80 @@
 import { UUID, OperationStatus } from './common';
 import { StreamResponse } from './streaming';
+import { AuditReport } from './audit';
 
-export interface AuditSession {
+/**
+ * Session status
+ */
+export type SessionStatus =
+  | 'created'
+  | 'uploading'
+  | 'streaming'
+  | 'completed'
+  | 'error'
+  | 'cancelled';
+
+/**
+ * Local file reference (metadata only, no blob storage for hackathon)
+ */
+export interface LocalFileReference {
   id: UUID;
-  sessionId: string;
-  status: OperationStatus;
-  createdAt: Date;
-  updatedAt: Date;
-  agentUpdates: StreamResponse[];
+  name: string;
+  type: string;
+  size: number;
+  uploadedAt: Date;
+  checksum?: string;
 }
 
+/**
+ * Session metadata
+ */
+export interface SessionMetadata {
+  propertyAddress?: string;
+  managingAgent?: string;
+  totalCost?: number;
+  year?: string;
+  tags?: string[];
+  notes?: string;
+}
+
+/**
+ * Audit session stored in local IndexedDB
+ */
+export interface AuditSession {
+  id: UUID; // Local ID (client-generated)
+  sessionId: string; // Backend session ID (empty until backend responds)
+  status: SessionStatus;
+  createdAt: Date;
+  updatedAt: Date;
+  completedAt?: Date;
+  files: LocalFileReference[];
+  agentUpdates: StreamResponse[];
+  report?: AuditReport;
+  error?: string;
+  metadata?: SessionMetadata;
+  // Summary metrics for list views
+  totalItems?: number;
+  flaggedItems?: number;
+  potentialSavings?: number;
+}
+
+/**
+ * User preferences
+ */
+export interface UserPreferences {
+  id: 'default'; // Single record
+  theme?: 'light' | 'dark' | 'auto';
+  defaultRegion?: string;
+  notificationsEnabled?: boolean;
+  autoSaveEnabled?: boolean;
+  analyticsEnabled?: boolean;
+  updatedAt: Date;
+}
+
+/**
+ * Dexie database schema interface
+ */
 export interface CountableDatabase {
   auditSessions: AuditSession;
+  userPreferences: UserPreferences;
 }
