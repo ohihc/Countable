@@ -41,16 +41,16 @@ export const AuditDetailPage = () => {
         flex: 1,
         display: "flex",
         flexDirection: "column",
-        alignItems: "center",
+        alignItems: "flex-start",
         justifyContent: "flex-start",
         my: 4,
         mx: 6,
       }}
     >
+      <Typography variant="h3" gutterBottom>
+        Audit Session
+      </Typography>
       <Card sx={{ width: "100%" }}>
-        <Typography variant="h3" gutterBottom>
-          Audit Session
-        </Typography>
         <pre>{JSON.stringify(session, null, 2)}</pre>
       </Card>
     </Box>
