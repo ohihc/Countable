@@ -5,8 +5,6 @@ import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import Typography from "@mui/material/Typography";
-import CircularProgress from "@mui/material/CircularProgress";
-import Box from "@mui/material/Box";
 import DescriptionIcon from "@mui/icons-material/Description";
 import { useAuditSession } from "../../hooks/useAuditSession";
 

@@ -1,32 +1,38 @@
-import { onRequest } from 'firebase-functions/v2/https';
+import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { logger } from 'firebase-functions';
 import { getConfig } from './config/environment';
 
 /**
- * Health check endpoint
+ * Health check callable function
  * 
  * Verifies Firebase Functions and environment configuration are working correctly.
- * Returns 200 OK with a JSON response including config status.
+ * Returns config status with automatic Firebase Auth token validation.
  * 
- * @example
- * GET http://127.0.0.1:5001/countable-e8c6e/us-central1/healthCheck
- * Response: { "status": "ok", "timestamp": "2026-01-14T...", "config": {...} }
+ * Benefits of callable functions:
+ * - Automatic Firebase Auth token inclusion (request.auth)
+ * - Automatic CORS handling
+ * - Structured error handling with HttpsError
+ * - Type-safe request/response
+ * 
+ * @example Client usage:
+ * const result = await callFunction('healthCheck');
+ * console.log(result.status, result.config);
  */
-export const healthCheck = onRequest(
+export const healthCheck = onCall(
   {
     cors: true,
     region: 'us-central1',
   },
-  (request, response) => {
-    logger.info('Health check endpoint called', {
-      method: request.method,
-      path: request.path,
+  (request) => {
+    logger.info('Health check callable function called', {
+      auth: request.auth?.uid,
+      ip: request.rawRequest.ip,
     });
 
     try {
       const config = getConfig();
 
-      response.status(200).json({
+      return {
         status: 'ok',
         timestamp: new Date().toISOString(),
         config: {
@@ -37,15 +43,17 @@ export const healthCheck = onRequest(
           hasApiKey: !!config.geminiApiKey,
           apiKeyPrefix: config.geminiApiKey.substring(0, 8) + '...',
         },
-      });
+      };
     } catch (error) {
       logger.error('Health check failed - configuration error', { error });
-      response.status(500).json({
-        status: 'error',
-        timestamp: new Date().toISOString(),
-        error: error instanceof Error ? error.message : 'Unknown error',
-        hint: 'Check .env file exists with GEMINI_API_KEY, or set secret with: firebase functions:secrets:set GEMINI_API_KEY',
-      });
+      throw new HttpsError(
+        'internal',
+        'Configuration error',
+        {
+          hint: 'Check .env file exists with GEMINI_API_KEY, or set secret with: firebase functions:secrets:set GEMINI_API_KEY',
+          originalError: error instanceof Error ? error.message : 'Unknown error',
+        }
+      );
     }
   }
 );
