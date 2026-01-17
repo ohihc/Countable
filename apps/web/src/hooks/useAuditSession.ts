@@ -1,24 +1,38 @@
-import { useState } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../lib/db';
-import type { AuditSession, LocalFileReference, SessionStatus } from '@repo/shared-types';
+import { useState } from "react";
+import { useLiveQuery } from "dexie-react-hooks";
+import { db } from "../lib/db";
+import {
+  SessionStatus,
+  type AuditSession,
+  type LocalFileReference,
+} from "@repo/shared-types";
 
 interface UseAuditSessionReturn {
   // Single session (when sessionId provided)
   session: AuditSession | null;
-  
+
   // List operations (always available)
   sessions: AuditSession[] | undefined;
   recentSessions: AuditSession[] | undefined;
-  
+
   // CRUD operations
-  createSession: (files: LocalFileReference[]) => Promise<string | null>;
-  addDocuments: (sessionId: string, files: LocalFileReference[]) => Promise<void>;
-  updateSession: (sessionId: string, updates: Partial<AuditSession>) => Promise<void>;
+  createSession: () => Promise<string | null>;
+  addDocuments: (
+    sessionId: string,
+    files: LocalFileReference[]
+  ) => Promise<void>;
+  updateSession: (
+    sessionId: string,
+    updates: Partial<AuditSession>
+  ) => Promise<void>;
   updateStatus: (sessionId: string, status: SessionStatus) => Promise<void>;
   deleteSession: (sessionId: string) => Promise<void>;
   getSessionById: (sessionId: string) => Promise<AuditSession | undefined>;
-  
+
+  // File operations
+  saveSessionFiles: (sessionId: string, files: File[]) => Promise<void>;
+  loadSessionFiles: (sessionId: string) => Promise<File[] | null>;
+
   // States
   isLoading: boolean;
   error: string | null;
@@ -27,40 +41,48 @@ interface UseAuditSessionReturn {
 /**
  * Unified hook for managing audit sessions in IndexedDB
  * Handles both single session management and list operations
- * 
+ *
  * @param sessionId - Optional session ID for single session management
  * @param limit - Optional limit for recent sessions list (default: 20)
- * 
+ *
  * @example
  * // List view + create new session
  * const { sessions, createSession, deleteSession } = useAuditSession();
- * 
+ *
  * @example
  * // Single session management + updates
  * const { session, addDocuments, updateStatus } = useAuditSession(sessionId);
- * 
+ *
  * @example
  * // Both list and single (e.g., sidebar + detail view)
  * const { sessions, session, createSession, updateSession } = useAuditSession(currentId);
  */
-export function useAuditSession(sessionId?: string, limit = 20): UseAuditSessionReturn {
+export function useAuditSession(
+  sessionId?: string,
+  limit = 20
+): UseAuditSessionReturn {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Reactive query for single session (when sessionId provided)
-  const session = useLiveQuery(
-    () => (sessionId ? db.auditSessions.get(sessionId) : Promise.resolve(undefined)),
-    [sessionId]
-  ) as AuditSession | undefined ?? null;
+  const session =
+    (useLiveQuery(
+      () =>
+        sessionId
+          ? db.auditSessions.get(sessionId)
+          : Promise.resolve(undefined),
+      [sessionId]
+    ) as AuditSession | undefined) ?? null;
 
   // Reactive query for all sessions (always available)
-  const sessions = useLiveQuery(
-    () => db.auditSessions.orderBy('createdAt').reverse().toArray()
+  const sessions = useLiveQuery(() =>
+    db.auditSessions.orderBy("createdAt").reverse().toArray()
   );
 
   // Reactive query for recent sessions (limited)
   const recentSessions = useLiveQuery(
-    () => db.auditSessions.orderBy('createdAt').reverse().limit(limit).toArray(),
+    () =>
+      db.auditSessions.orderBy("createdAt").reverse().limit(limit).toArray(),
     [limit]
   );
 
@@ -68,12 +90,7 @@ export function useAuditSession(sessionId?: string, limit = 20): UseAuditSession
    * Create a new audit session
    * Use Case 1: Initial file upload
    */
-  const createSession = async (files: LocalFileReference[]): Promise<string | null> => {
-    if (!files.length) {
-      setError('No files provided');
-      return null;
-    }
-
+  const createSession = async (): Promise<string | null> => {
     setIsLoading(true);
     setError(null);
 
@@ -83,20 +100,21 @@ export function useAuditSession(sessionId?: string, limit = 20): UseAuditSession
 
       const newSession: AuditSession = {
         id: localSessionId,
-        sessionId: '', // Backend session ID comes later
-        status: 'created',
+        sessionId: "", // Backend session ID comes later
+        status: SessionStatus.Created,
         createdAt: now,
         updatedAt: now,
-        files,
+        files: [],
         agentUpdates: [],
       };
 
       await db.auditSessions.add(newSession);
       return localSessionId;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to create session';
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to create session";
       setError(errorMessage);
-      console.error('Error creating audit session:', err);
+      console.error("Error creating audit session:", err);
       return null;
     } finally {
       setIsLoading(false);
@@ -116,9 +134,9 @@ export function useAuditSession(sessionId?: string, limit = 20): UseAuditSession
 
     try {
       const existingSession = await db.auditSessions.get(targetSessionId);
-      
+
       if (!existingSession) {
-        throw new Error('Session not found');
+        throw new Error("Session not found");
       }
 
       // Append new files to existing files array
@@ -129,9 +147,10 @@ export function useAuditSession(sessionId?: string, limit = 20): UseAuditSession
         updatedAt: new Date(),
       });
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to add documents';
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to add documents";
       setError(errorMessage);
-      console.error('Error adding documents to session:', err);
+      console.error("Error adding documents to session:", err);
       throw err;
     } finally {
       setIsLoading(false);
@@ -155,9 +174,10 @@ export function useAuditSession(sessionId?: string, limit = 20): UseAuditSession
         updatedAt: new Date(),
       });
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to update session';
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to update session";
       setError(errorMessage);
-      console.error('Error updating session:', err);
+      console.error("Error updating session:", err);
       throw err;
     } finally {
       setIsLoading(false);
@@ -179,8 +199,73 @@ export function useAuditSession(sessionId?: string, limit = 20): UseAuditSession
    * Get session by ID (non-reactive)
    * Useful for one-time lookups without subscribing to changes
    */
-  const getSessionById = async (targetSessionId: string): Promise<AuditSession | undefined> => {
+  const getSessionById = async (
+    targetSessionId: string
+  ): Promise<AuditSession | undefined> => {
     return db.auditSessions.get(targetSessionId);
+  };
+
+  /**
+   * Save files to IndexedDB for resume capability
+   * Stores file blobs so interrupted audits can be resumed
+   */
+  const saveSessionFiles = async (
+    targetSessionId: string,
+    files: File[]
+  ): Promise<void> => {
+    try {
+      // For now, only store the first file (simplification)
+      // Can be extended to handle multiple files
+      if (files.length > 0) {
+        await db.sessionFiles.put({
+          sessionId: targetSessionId,
+          fileBlob: files[0],
+          fileName: files[0].name,
+          fileType: files[0].type,
+          fileSize: files[0].size,
+          storedAt: new Date(),
+        });
+        console.log("[useAuditSession] Files saved to IndexedDB");
+      }
+    } catch (err) {
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to save files";
+      setError(errorMessage);
+      console.error("Error saving session files:", err);
+      throw err;
+    }
+  };
+
+  /**
+   * Load files from IndexedDB
+   * Returns files if found, null if not found
+   */
+  const loadSessionFiles = async (
+    targetSessionId: string
+  ): Promise<File[] | null> => {
+    try {
+      const storedFile = await db.sessionFiles.get(targetSessionId);
+      if (!storedFile) {
+        return null;
+      }
+
+      // Convert Blob back to File
+      const file = new File([storedFile.fileBlob], storedFile.fileName, {
+        type: storedFile.fileType,
+      });
+
+      console.log(
+        "[useAuditSession] Files loaded from IndexedDB:",
+        storedFile.fileName
+      );
+      return [file];
+    } catch (err) {
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to load files";
+      setError(errorMessage);
+      console.error("Error loading session files:", err);
+      return null;
+    }
   };
 
   /**
@@ -194,9 +279,10 @@ export function useAuditSession(sessionId?: string, limit = 20): UseAuditSession
     try {
       await db.auditSessions.delete(targetSessionId);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to delete session';
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to delete session";
       setError(errorMessage);
-      console.error('Error deleting session:', err);
+      console.error("Error deleting session:", err);
       throw err;
     } finally {
       setIsLoading(false);
@@ -206,11 +292,11 @@ export function useAuditSession(sessionId?: string, limit = 20): UseAuditSession
   return {
     // Single session
     session,
-    
+
     // List operations
     sessions,
     recentSessions,
-    
+
     // CRUD operations
     createSession,
     addDocuments,
@@ -218,7 +304,11 @@ export function useAuditSession(sessionId?: string, limit = 20): UseAuditSession
     updateStatus,
     deleteSession,
     getSessionById,
-    
+
+    // File operations
+    saveSessionFiles,
+    loadSessionFiles,
+
     // States
     isLoading,
     error,

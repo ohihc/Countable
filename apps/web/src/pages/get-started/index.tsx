@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
@@ -9,38 +9,29 @@ import Alert from "@mui/material/Alert";
 import CircularProgress from "@mui/material/CircularProgress";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import { useDropzone } from "react-dropzone";
-import { useFileUpload } from "../../hooks/useFileUpload";
 import { useAuditSession } from "../../hooks/useAuditSession";
-import { useFirebaseFunction } from "../../hooks/useFirebaseFunction";
 
 export const GetStartedPage = () => {
   const [files, setFiles] = useState<File[]>([]);
   const navigate = useNavigate();
-  const { callFunction } = useFirebaseFunction();
 
-  // Composition: File processing + Session management
-  const {
-    processFiles,
-    isProcessing,
-    error: fileError,
-    reset: resetFiles,
-  } = useFileUpload();
+  // Session management
   const {
     createSession,
+    saveSessionFiles,
     isLoading: isCreatingSession,
     error: sessionError,
   } = useAuditSession();
   const [sessionId, setSessionId] = useState<string | null>(null);
 
-  // Combined loading and error states
-  const isLoading = isProcessing || isCreatingSession;
-  const error = fileError || sessionError;
+  // Loading and error states
+  const isLoading = isCreatingSession;
+  const error = sessionError;
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop: (acceptedFiles) => {
       setFiles(acceptedFiles);
       setSessionId(null); // Reset session when new files selected
-      resetFiles(); // Reset file processing errors
     },
     accept: {
       "application/pdf": [".pdf"],
@@ -52,25 +43,22 @@ export const GetStartedPage = () => {
   const handleCreateSession = async () => {
     if (files.length === 0) return;
 
-    // Step 1: Process files
-    const processedFiles = await processFiles(files);
-    if (!processedFiles) return; // Error handled by useFileUpload
-
-    // Step 2: Create session with processed files
-    const newSessionId = await createSession(processedFiles);
+    // Step 1: Create empty session
+    const newSessionId = await createSession();
     if (newSessionId) {
       setSessionId(newSessionId);
+      
+      // Step 2: Save files to IndexedDB for resume capability
+      try {
+        await saveSessionFiles(newSessionId, files);
+      } catch (error) {
+        console.error('[Session] Failed to save files:', error);
+      }
+      
       // Step 3: Navigate to detail page
       navigate(`/audits/${newSessionId}`);
     }
   };
-
-  useEffect(() => {
-    (async () => {
-      const result = await callFunction<Record<string, unknown>>("healthCheck");
-      console.log("Health check result:", result);
-    })();
-  }, []);
 
   return (
     <Box

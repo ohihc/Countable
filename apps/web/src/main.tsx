@@ -1,4 +1,3 @@
-import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import CssBaseline from "@mui/material/CssBaseline";
 import { ThemeProvider } from "@mui/material/styles";
@@ -14,10 +13,10 @@ import '@fontsource/roboto/700.css';
 import '@fontsource/dm-serif-display/400.css';
 
 createRoot(document.getElementById("root")!).render(
-  <StrictMode>
+  <>
     <CssBaseline />
     <ThemeProvider theme={theme}>
       <App />
     </ThemeProvider>
-  </StrictMode>
+  </>
 );

@@ -22,13 +22,12 @@ export const HistoryMenu = () => {
   return (
     <List
       sx={{
-        width: "100%",
-        maxWidth: 280,
+        width: 280,
         borderRightWidth: 1,
         borderRightStyle: "solid",
         borderColor: "divider",
-        height: "calc(100vh - 266px)",
-        overflowY: "auto",
+        // height: "calc(100vh - 266px)",
+        // overflowY: "auto",
       }}
       component="nav"
       aria-labelledby="history-menu"

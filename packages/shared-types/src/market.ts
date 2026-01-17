@@ -1,4 +1,4 @@
-import { ConfidenceScore } from './common';
+import type { ConfidenceScore } from './common';
 
 export interface MarketBenchmark {
   category: string;

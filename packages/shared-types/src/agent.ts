@@ -1,4 +1,4 @@
-import { OperationStatus } from './common';
+import type { OperationStatus } from './common';
 
 export type AgentType = 
   | 'Orchestrator' 

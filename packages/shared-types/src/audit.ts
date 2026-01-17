@@ -1,9 +1,11 @@
-import { UUID, ConfidenceScore } from './common';
-import { FileData } from './document';
+import type { UUID, ConfidenceScore } from './common';
+import type { FileData } from './document';
 
 export interface AuditRequest {
   files: FileData[];
   sessionId?: UUID;
+  interactionId?: string;
+  uploadType: 'initial' | 'resume';
   options?: {
     includeStandards?: boolean;
     includeMarketResearch?: boolean;

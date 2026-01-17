@@ -1,17 +1,16 @@
-import { UUID, OperationStatus } from './common';
-import { StreamResponse } from './streaming';
-import { AuditReport } from './audit';
+import type { UUID } from "./common";
+import type { StreamResponse } from "./streaming";
+import type { AuditReport } from "./audit";
 
-/**
- * Session status
- */
-export type SessionStatus =
-  | 'created'
-  | 'uploading'
-  | 'streaming'
-  | 'completed'
-  | 'error'
-  | 'cancelled';
+export enum SessionStatus {
+  Created = "created",
+  Uploading = "uploading",
+  Streaming = "streaming",
+  Pending = "pending",
+  Completed = "completed",
+  Error = "error",
+  Cancelled = "cancelled",
+}
 
 /**
  * Local file reference (metadata only, no blob storage for hackathon)
@@ -26,6 +25,18 @@ export interface LocalFileReference {
 }
 
 /**
+ * Session file blob storage (for resume capability)
+ */
+export interface SessionFile {
+  sessionId: UUID;
+  fileBlob: Blob;
+  fileName: string;
+  fileType: string;
+  fileSize: number;
+  storedAt: Date;
+}
+
+/**
  * Session metadata
  */
 export interface SessionMetadata {
@@ -35,6 +46,23 @@ export interface SessionMetadata {
   year?: string;
   tags?: string[];
   notes?: string;
+  // Temporary storage for parsed document data (until AuditReport schema is finalized)
+  parsedData?: {
+    lineItems: Array<{
+      name: string;
+      amount: number;
+      category: string;
+      year: number;
+    }>;
+    totalAmount: number;
+    currency: string;
+    documentType: string;
+    metadata?: {
+      itemCount: number;
+      categories: string[];
+      processingTime: number;
+    };
+  };
 }
 
 /**
@@ -43,6 +71,7 @@ export interface SessionMetadata {
 export interface AuditSession {
   id: UUID; // Local ID (client-generated)
   sessionId: string; // Backend session ID (empty until backend responds)
+  interactionId?: string; // Gemini Interaction ID
   status: SessionStatus;
   createdAt: Date;
   updatedAt: Date;
@@ -62,8 +91,8 @@ export interface AuditSession {
  * User preferences
  */
 export interface UserPreferences {
-  id: 'default'; // Single record
-  theme?: 'light' | 'dark' | 'auto';
+  id: "default"; // Single record
+  theme?: "light" | "dark" | "auto";
   defaultRegion?: string;
   notificationsEnabled?: boolean;
   autoSaveEnabled?: boolean;
@@ -77,4 +106,5 @@ export interface UserPreferences {
 export interface CountableDatabase {
   auditSessions: AuditSession;
   userPreferences: UserPreferences;
+  sessionFiles: SessionFile;
 }

@@ -5,31 +5,31 @@ import { functions } from "../lib/firebase";
 
 /**
  * Firebase Callable Functions Hook (using Firebase SDK)
- * 
+ *
  * Provides methods to call Firebase Callable Functions with support for:
  * - Non-streaming requests (standard callable functions)
  * - Streaming requests (callable functions with streaming support)
- * 
+ *
  * Benefits of using Firebase SDK:
  * - Automatic Firebase Auth token inclusion
  * - Automatic App Check token validation
  * - Built-in error handling with structured error codes
  * - Type-safe request/response
  * - Native streaming support with response.sendChunk()
- * 
+ *
  * @example Non-streaming
  * ```tsx
  * const { callFunction, isLoading, error } = useFirebaseFunction();
- * 
+ *
  * const result = await callFunction<ResponseType>('functionName', {
  *   param1: 'value1',
  * });
  * ```
- * 
+ *
  * @example Streaming
  * ```tsx
  * const { callFunctionStream, isLoading, error } = useFirebaseFunction();
- * 
+ *
  * await callFunctionStream<ChunkType>('functionName', {
  *   data: { sessionId: '123' },
  *   onChunk: (chunk) => console.log('Received:', chunk),
@@ -38,10 +38,10 @@ import { functions } from "../lib/firebase";
  * ```
  */
 
-interface CallFunctionStreamOptions<TChunk = unknown> {
+interface CallFunctionStreamOptions<TChunk = unknown, TResponse = unknown> {
   data?: Record<string, unknown>;
   onChunk: (chunk: TChunk) => void;
-  onComplete?: () => void;
+  onComplete?: (response: TResponse) => void;
   onError?: (error: Error) => void;
 }
 
@@ -103,12 +103,16 @@ export const useFirebaseFunction = (): UseFirebaseFunctionReturn => {
       setError(null);
 
       try {
-        const callable = httpsCallable<TRequest, TResponse>(functions, functionName);
+        const callable = httpsCallable<TRequest, TResponse>(
+          functions,
+          functionName
+        );
         const result: HttpsCallableResult<TResponse> = await callable(data);
         return result.data;
       } catch (err) {
         // Firebase Functions errors have structured format
-        const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
+        const errorMessage =
+          err instanceof Error ? err.message : "Unknown error occurred";
         setError(errorMessage);
         console.error(`Error calling function ${functionName}:`, err);
         return null;
@@ -135,28 +139,41 @@ export const useFirebaseFunction = (): UseFirebaseFunctionReturn => {
 
       try {
         // Create a callable reference that accepts streaming
-        const callable = httpsCallable(functions, functionName);
-        
+        const callable = httpsCallable(functions, functionName, { timeout: 70000});
+
         // Call the function with streaming enabled
         // The Firebase SDK will automatically handle the streaming protocol
-        const result = await callable(data);
-        
+        const { stream, data: response } = await callable.stream(data);
+
         // For streaming functions, we need to handle the stream response
         // This is a simplified version - Firebase SDK v10+ has better streaming support
         // For now, we'll poll or use SSE if the function returns a stream URL
-        
-        if (result.data && typeof result.data === 'object' && 'stream' in result.data) {
-          // Handle streaming response
-          // This would be implemented based on how your backend sends chunks
-          console.warn('Streaming implementation depends on Firebase SDK version and backend setup');
-          onComplete?.();
-        } else {
-          // Non-streaming response, treat as single chunk
-          onChunk(result.data as TChunk);
-          onComplete?.();
+        for await (const chunk of stream) {
+          onChunk(chunk as TChunk);
         }
+
+        const responseData = await response;
+        onComplete?.(responseData);
+
+        // if (
+        //   result.data &&
+        //   typeof result.data === "object" &&
+        //   "stream" in result.data
+        // ) {
+        //   // Handle streaming response
+        //   // This would be implemented based on how your backend sends chunks
+        //   console.warn(
+        //     "Streaming implementation depends on Firebase SDK version and backend setup"
+        //   );
+        //   onComplete?.();
+        // } else {
+        //   // Non-streaming response, treat as single chunk
+        //   onChunk(result.data as TChunk);
+        //   onComplete?.();
+        // }
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
+        const errorMessage =
+          err instanceof Error ? err.message : "Unknown error occurred";
         const errorObj = err instanceof Error ? err : new Error(errorMessage);
         setError(errorMessage);
         console.error(`Error calling streaming function ${functionName}:`, err);

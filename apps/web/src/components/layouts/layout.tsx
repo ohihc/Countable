@@ -23,7 +23,7 @@ export const Layout = () => {
         sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
       >
         <Container maxWidth={false}>
-         <Link to="/" style={{ textDecoration: "none" }}>
+          <Link to="/" style={{ textDecoration: "none" }}>
             <img
               style={{ display: "block", width: 150, padding: "24px 0" }}
               src={logo}
@@ -34,9 +34,9 @@ export const Layout = () => {
         </Container>
       </AppBar>
       <Box sx={{ flex: 1, display: "flex", mt: 10 }}>
-        <Stack direction="row" sx={{ flex: 1, height: "100%" }}>
+        <Stack direction="row" sx={{ flex: 1 }}>
           <HistoryMenu />
-          <Box sx={{ display: "flex", flex: 1, maxHeight: "100%" }}>
+          <Box sx={{ display: "flex", flex: 1 }}>
             <Outlet />
           </Box>
         </Stack>
