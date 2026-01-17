@@ -19,9 +19,4 @@ export interface AuditStreamUpdate {
   timestamp: string;
 }
 
-export type StreamResponse =
-  | AuditStreamUpdate
-  | AgentStatusUpdate
-  | AgentResult
-  | AuditReport
-  | { type: "error"; message: string; agent?: AgentType };
+export type StreamResponse = AuditStreamUpdate;

@@ -8,6 +8,9 @@ export const theme = createTheme({
       dark: "#4a4a48ff",
       contrastText: "#FFFFFF",
     },
+    secondary: {
+      main: "#0057ff",
+    },
     error: {
       main: "#FF385C",
     },
@@ -20,6 +23,9 @@ export const theme = createTheme({
       secondary: "#6B7280",
     },
     divider: "#F0F0F0",
+    // action: {
+    //   active: "#4992EA",
+    // },
   },
   typography: {
     fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
@@ -39,6 +45,10 @@ export const theme = createTheme({
       fontWeight: 400,
       fontSize: "1.75rem",
     },
+    h4: {
+      fontSize: "1.3rem",
+      fontWeight: 600,
+    },
     h6: {
       fontWeight: 600,
       fontSize: "1rem",
@@ -50,7 +60,6 @@ export const theme = createTheme({
       lineHeight: 1.6,
     },
     body2: {
-      fontFamily: '"DM Serif Display", serif',
       color: "#2a2a29ff",
     },
     button: {
@@ -66,7 +75,7 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: "6px",
-          padding: "10px 24px",
+          // padding: "10px 24px",
           boxShadow: "none",
           "&:hover": {
             boxShadow: "0 4px 12px rgba(26, 26, 25, 0.2)",
@@ -84,7 +93,7 @@ export const theme = createTheme({
     MuiCard: {
       styleOverrides: {
         root: {
-          padding: "24px",
+          // padding: "24px",
           borderRadius: 8,
         },
       },

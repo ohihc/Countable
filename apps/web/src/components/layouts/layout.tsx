@@ -3,12 +3,15 @@ import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
 import { Stack } from "@mui/material";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import logo from "../../assets/countable-logo-light.svg";
 import { Footer } from "./footer";
 import { HistoryMenu } from "./history-menu";
 
 export const Layout = () => {
+
+  const location = useLocation();
+
   return (
     <Box
       sx={{
@@ -35,7 +38,7 @@ export const Layout = () => {
       </AppBar>
       <Box sx={{ flex: 1, display: "flex", mt: 10 }}>
         <Stack direction="row" sx={{ flex: 1 }}>
-          <HistoryMenu />
+          {location.pathname === '/' && <HistoryMenu />}
           <Box sx={{ display: "flex", flex: 1 }}>
             <Outlet />
           </Box>

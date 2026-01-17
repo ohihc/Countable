@@ -1,9 +1,9 @@
 import { BaseAgent } from "./base-agent";
 import { AgentContext } from "../types/internal.types";
 import { logger } from "firebase-functions";
-import { GeminiInteractionService } from "../config/gemini-service";
+// import { GeminiInteractionService } from "../config/gemini-service";
 import { AgentEventType, AuditStreamUpdate } from "@repo/shared-types";
-import { DocumentParserAgent } from "./document-parser";
+// import { DocumentParserAgent } from "./document-parser";
 
 export interface OrchestratorInput {
   files?: Array<{
@@ -24,7 +24,7 @@ export interface OrchestratorInput {
 export class OrchestratorAgent extends BaseAgent<OrchestratorInput, any> {
   readonly name = "Orchestrator";
 
-  private readonly documentParser: DocumentParserAgent;
+  // private readonly documentParser: DocumentParserAgent;
 
   constructor() {
     super({
@@ -33,7 +33,7 @@ export class OrchestratorAgent extends BaseAgent<OrchestratorInput, any> {
       priority: "high",
     });
 
-    this.documentParser = new DocumentParserAgent();
+    // this.documentParser = new DocumentParserAgent();
   }
 
   protected async executeCore(
@@ -117,11 +117,15 @@ export class OrchestratorAgent extends BaseAgent<OrchestratorInput, any> {
     yield {
       type: AgentEventType.Start,
       agent: "DocumentParser",
-      message: "Extracting line items from uploaded documents...",
+      message: `Extracting line items from uploaded documents...`,
+      data: {
+          fileName: input.files[0].filename,
+          fileSize: input.files[0].content.length,
+      },
       timestamp: new Date().toISOString(),
     };
 
-    await new Promise((resolve) => setTimeout(resolve, 2000)); // Simulate processing delay
+    await new Promise((resolve) => setTimeout(resolve, 10000)); // Simulate processing delay
 
     yield {
       type: AgentEventType.Complete,
@@ -548,5 +552,34 @@ export class OrchestratorAgent extends BaseAgent<OrchestratorInput, any> {
     //     timestamp: new Date().toISOString(),
     //   };
     // }
+
+    yield {
+      type: AgentEventType.Start,
+      agent: "StandardsAgent",
+      message: "Analyzing parsed data",
+      timestamp: new Date().toISOString(),
+    };
+
+    await new Promise((resolve) => setTimeout(resolve, 5000)); // Simulate processing delay
+
+    yield {
+      type: AgentEventType.SessionPending,
+      agent: "StandardsAgent",
+      message: "Standards analysis pending, requires further review.",
+      data: {
+        issuesFound: 12,
+        totalLineItems: 57,
+        flaggedItems: [
+          {
+            name: "Management Fee",
+            amount: 469.79,
+            category: "Management",
+            year: 2024,
+            issue: "Above industry standard rate",
+          },
+        ],
+      },
+      timestamp: new Date().toISOString(),
+    };
   }
 }
