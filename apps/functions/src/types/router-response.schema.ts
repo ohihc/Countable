@@ -1,0 +1,293 @@
+import { messaging } from "firebase-admin";
+import { file, z } from "zod";
+
+// Button types for UI rendering
+const ButtonTypeSchema = z.enum([
+  "primary_button",
+  "secondary_button",
+  "tertiary_button",
+]);
+
+// Severity levels for alerts
+const SeveritySchema = z.enum(["info", "warning", "error", "success"]);
+
+// Workflow phases
+const WorkflowPhaseSchema = z.enum([
+  "start",
+  "after_document_parsing",
+  "after_breakdown_verification",
+  "after_threshold_definition",
+  "after_item_flagging",
+  "after_testing",
+  "after_market_research",
+  "after_learning",
+  "waiting_for_documents",
+  "complete",
+]);
+
+// Next action definition for UI buttons
+const NextActionSchema = z.object({
+  action: z.string().describe("Unique identifier for the action"),
+  label: z.string().describe("Button label text"),
+  type: ButtonTypeSchema,
+  description: z.string().describe("Tooltip or help text"),
+  requiresConfirmation: z
+    .boolean()
+    .optional()
+    .describe("Whether action needs user confirmation"),
+});
+
+// Alert or warning message
+const AlertSchema = z.object({
+  severity: SeveritySchema,
+  message: z.string(),
+});
+
+// Missing document details
+const MissingDocumentSchema = z.object({
+  category: z.string(),
+  missing: z.string().describe("Description of missing document"),
+  reason: z.string().describe("RICS Code reference or justification"),
+});
+
+// Compliance result
+const ComplianceResultSchema = z.object({
+  check: z.string().describe("Name of compliance check"),
+  status: z.string().describe('Result status (e.g., "✓ Passed", "✗ Failed")'),
+  details: z.string().describe("Additional details about the check"),
+});
+
+// Recipient details for legal documents
+const RecipientDetailsSchema = z.object({
+  name: z.string().optional(),
+  address: z.string().optional(),
+  email: z.string().optional(),
+});
+
+// Early completion savings info
+const EarlyCompletionSavingsSchema = z.object({
+  timesSaved: z.string().optional(),
+  skipedPhases: z.array(z.string()).optional(),
+});
+
+// Summary data (flexible for different scenarios)
+const SummaryDataSchema = z
+  .object({
+    itemCount: z.number().optional(),
+    totalAmount: z.number().optional(),
+    categories: z.array(z.string()).optional(),
+    topItems: z.array(z.any()).optional(),
+    currency: z.string().optional(),
+  })
+  .passthrough()
+  .describe("Structured data for UI components (charts, tables, cards)");
+
+// Main Router Response Schema
+export const RouterResponseSchema = z.object({
+  phaseCompleted: WorkflowPhaseSchema.optional().describe(
+    "Current workflow phase that was just completed",
+  ),
+  explanation: z
+    .string()
+    .describe("Human-readable description of what was just done"),
+  nextStepReason: z
+    .string()
+    .optional()
+    .describe(
+      "Explanation of why the next step is needed (cite RICS Code sections where applicable)",
+    ),
+  nextActions: z
+    .array(NextActionSchema)
+    .describe("Array of action buttons for the UI to render"),
+  summaryData: SummaryDataSchema.optional(),
+  alertsOrWarnings: z.array(AlertSchema).optional(),
+
+  // Additional fields for specific scenarios
+  missingDocuments: z
+    .array(MissingDocumentSchema)
+    .optional()
+    .describe("Documents required to complete audit"),
+  letterPreview: z
+    .string()
+    .optional()
+    .describe("Preview of generated legal letter"),
+  recipientDetails: RecipientDetailsSchema.optional(),
+  complianceResults: z
+    .array(ComplianceResultSchema)
+    .optional()
+    .describe("Results of compliance checks"),
+  earlyCompletionSavings: EarlyCompletionSavingsSchema.optional(),
+});
+
+export const DocumentParserDtoSchema = z.object({
+  fileName: z.string().describe("Name of the uploaded document"),
+  fileType: z.string().describe("MIME type of the uploaded document"),
+  fileSize: z.number().describe("Size of the uploaded document in bytes"),
+});
+
+export const PlanningAgentDtoSchema = z.object({
+  documentType: z
+    .string()
+    .describe("Type of document parsed (e.g., invoice, contract)"),
+  totalAmount: z.number().describe("Total amount parsed from the document"),
+  currency: z.string().describe("Currency of the amounts parsed"),
+  lineItems: z
+    .array(
+      z.object({
+        description: z.string().describe("Description of the line item"),
+        amount: z.number().describe("Amount for the line item"),
+        category: z.string().describe("Category assigned to the line item"),
+      }),
+    )
+    .describe("Array of parsed line items from the document"),
+});
+
+export const DocumentAgentDtoSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        documentType: z
+          .string()
+          .describe(
+            "Type of document parsed (e.g., detailed listing, invoice, contract)",
+          ),
+        item: z.string().describe("item description or name"),
+        timeframe: z.object({
+          startDate: z.string().describe("Start date of the item period"),
+          endDate: z.string().describe("End date of the item period"),
+        }),
+      }),
+    )
+    .describe("Array of items to generate document content for"),
+});
+
+export const TestingAgentDtoSchema = z.object({
+  flaggedItem: z.object({
+    name: z.string().describe("Name of the flagged item"),
+    amount: z.number().describe("Amount associated with the flagged item"),
+    category: z.string().describe("Category of the flagged item"),
+    year: z.number().describe("Year of the flagged item"),
+  }),
+  detailedListingItem: z
+    .object({
+      name: z.string().describe("Name of the detailed listing item"),
+      amount: z.number().describe("Amount of the detailed listing item"),
+      category: z.string().describe("Category of the detailed listing item"),
+      year: z.number().describe("Year of the detailed listing item"),
+      notes: z
+        .string()
+        .describe("Additional notes about the detailed listing item"),
+    })
+    .describe("Detailed listing item to use as audit evidence"),
+  auditEvidenceDocument: DocumentAgentDtoSchema.describe(
+    "Document data to use as audit evidence",
+  ),
+});
+
+export const MarketResearchDtoSchema = z.object({
+  statementItems: z
+    .array(
+      z.object({
+        name: z.string().describe("Name of the statement item"),
+        amount: z.number().describe("Amount of the statement item"),
+        category: z.string().describe("Category of the statement item"),
+        year: z.number().describe("Year of the statement item"),
+      }),
+    )
+    .describe("Array of the initial statement items"),
+  flaggedItems: z
+    .array(
+      z.object({
+        name: z.string().describe("Name of the flagged item"),
+        amount: z.number().describe("Amount associated with the flagged item"),
+        category: z.string().describe("Category of the flagged item"),
+        year: z.number().describe("Year of the flagged item"),
+      }),
+    )
+    .describe("Array of flagged items to research against market data"),
+  evidenceDocuments: z
+    .array(DocumentAgentDtoSchema)
+    .describe("Array of document data to use as market evidence"),
+});
+
+export const LearningAgentDtoSchema = z.object({
+  statementItems: z
+    .array(
+      z.object({
+        name: z.string().describe("Name of the statement item"),
+        amount: z.number().describe("Amount of the statement item"),
+        category: z.string().describe("Category of the statement item"),
+        year: z.number().describe("Year of the statement item"),
+      }),
+    )
+    .describe("Array of the initial statement items"),
+  flaggedItems: z
+    .array(
+      z.object({
+        name: z.string().describe("Name of the flagged item"),
+        amount: z.number().describe("Amount associated with the flagged item"),
+        category: z.string().describe("Category of the flagged item"),
+        year: z.number().describe("Year of the flagged item"),
+      }),
+    )
+    .describe("Array of flagged items to research against market data"),
+  evidenceDocuments: z
+    .array(DocumentAgentDtoSchema)
+    .describe("Array of document data to use as market evidence"),
+  testingResults: z.array(z.any()).describe("Array of testing results data"),
+  marketResearchResults: z
+    .array(z.any())
+    .describe("Array of market research results data"),
+});
+
+export const UIRouterResponseSchema = z.object({
+  phase: z.number(),
+  message: z.string().describe("Message to display to the user"),
+  action: z.enum(["render_ui", "auto_continue"]),
+  requiresUserApproval: z.boolean(),
+  nextInteractionGoal: z.string(),
+  // Flattened progress structure to avoid nesting depth limits
+  progress: z.object({
+    steps: z.array(
+      z.object({
+        id: z.string(),
+        label: z.string(),
+        status: z.enum(["pending", "current", "completed"]),
+      }),
+    ),
+    flaggedItems: z
+      .array(z.record(z.string(), z.any()))
+      .optional()
+      .describe("Real-time state of items in the Investigation phase"),
+    // flaggedItems: z
+    //   .array(
+    //     z.object({
+    //       name: z.string(),
+    //       status: z.enum([
+    //         "awaiting_listing",
+    //         "listing_received",
+    //         "awaiting_evidence",
+    //         "evidence_received",
+    //         "tested",
+    //       ]),
+    //       requiredEvidence: z.array(z.string()).optional(),
+    //       testResult: z.enum(["Pass", "Fail"]).nullable().optional(),
+    //     }),
+    //   )
+    //   .optional()
+    // .describe("Real-time state of items in the Investigation phase"),
+  }),
+  uiComponent: z.object({
+    type: z.enum([
+      "parsed_data_review",
+      "threshold_violation_report",
+      "document_upload_prompt",
+      "testing_results_review",
+      "final_report",
+      "none",
+    ]),
+    data: z.record(z.string(), z.any()),
+  }),
+});
+
+export type RouterResponse = z.infer<typeof RouterResponseSchema>;

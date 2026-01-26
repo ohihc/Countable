@@ -5,6 +5,8 @@ import { z } from "zod";
 import {
   DocumentAgentDtoSchema,
   DocumentParserDtoSchema,
+  LearningAgentDtoSchema,
+  MarketResearchDtoSchema,
   PlanningAgentDtoSchema,
   RouterResponseSchema,
   TestingAgentDtoSchema,
@@ -99,28 +101,21 @@ export const orchestrate = async function* ({
         description:
           "Use audit evidence documents to perform tests on the items flagged in the Planning phase.",
         parameters: z.toJSONSchema(TestingAgentDtoSchema),
-      }
-      // {
-      //   type: "function",
-      //   name: "StandardsAgent",
-      //   description:
-      //     "Generate the required audit evidence documents checklist, applying ISA (UK) 500 audit standards.",
-      //   parameters: z.toJSONSchema(RouterResponseSchema),
-      // }
-      // {
-      //   type: "function",
-      //   name: "StandardsAgent",
-      //   description:
-      //     "Applies RICS Service Charge Code compliance rules and UK property law standards.",
-      //   parameters: z.toJSONSchema(RouterResponseSchema),
-      // },
-      // {
-      //   type: "function",
-      //   name: "ViewExtractedItemsList",
-      //   description:
-      //     "Allow users to view the list of extracted cost line items from a document.",
-      //   parameters: z.toJSONSchema(DocumentParserOutputSchema),
-      // },
+      },
+      {
+        type: "function",
+        name: "MarketResearch",
+        description:
+          "Conduct market research to gather additional context or information relevant to the audit process.",
+        parameters: z.toJSONSchema(MarketResearchDtoSchema),
+      },
+      {
+        type: "function",
+        name: "LearningAgent",
+        description:
+          "Generates the final audit report based on all collected data and analysis",
+        parameters: z.toJSONSchema(LearningAgentDtoSchema),
+      },
     ],
   });
 
@@ -202,16 +197,40 @@ export const orchestrate = async function* ({
         };
       }
 
-      if(output.name === "TestingAgent") {
+      if (output.name === "TestingAgent") {
         agentResult = {
           testResults: [
             {
               name: "Estate Manager pay slip for June 2024",
               testPerformed: "Verified existence and accuracy of pay slip.",
               pass: true,
-              notes: "Pay slip matches detailed listing item and shows correct salary and NI contributions.",
+              notes:
+                "Pay slip matches detailed listing item and shows correct salary and NI contributions.",
             },
           ],
+        };
+      }
+
+      if (output.name === "MarketResearch") {
+        agentResult = {
+          inflationRates: 0.025,
+          marketTrends: [
+            "The property management sector is experiencing a steady growth due to increased demand for rental properties.",
+            "Rising interest rates are impacting mortgage affordability, leading to a shift towards long-term rentals.",
+          ],
+          managementFeesComparison: {
+            averageFeePercentage: 0.1,
+            ourFeePercentage: 0.08,
+            notes:
+              "Our management fees are competitive compared to the market average.",
+          },
+        };
+      }
+
+      if (output.name === "LearningAgent") {
+        agentResult = {
+          finalAuditReport:
+            "Based on the comprehensive analysis conducted throughout the audit process, including document parsing, planning, standards assessment, testing, and market research, we have compiled the following findings and recommendations: [FINAL_REPORT_PLACEHOLDER].",
         };
       }
 
