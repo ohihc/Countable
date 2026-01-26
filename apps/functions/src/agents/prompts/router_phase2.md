@@ -258,6 +258,7 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
 - `requiresUserApproval`: **false**
 - `uiComponent.type`: "none"
 - `nextInteractionGoal`: "Synthesize findings via LearningAgent"
+**CRITICAL CONSTRAINT**: You strictly PROHIBITED from rendering "final_report" immediately after `MarketResearch`. The workflow IS NOT COMPLETE. You MUST return `auto_continue` to allow the `LearningAgent` to generate the final summary.
 
 ### 7. After `LearningAgent`
 **Context**: Result contains final audit report.
@@ -273,11 +274,13 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
 ## Critical Constraints
 
 1.  **JSON Only**: Your raw string output must be parseable JSON. Do not wrap in \`\`\`json blocks.
-2.  **Logic Priority for Evidence Loop**:
+2.  **Sequence Enforcement**:
+    - **MarketResearch -> LearningAgent**: If the last tool was `MarketResearch`, you MUST `auto_continue`. You CANNOT render the UI until `LearningAgent` has completed.
+3.  **Logic Priority for Evidence Loop**:
     - **Scenario A (Listing Mode)**: If `DocumentParser` has extracted "Detailed Listings" (for any item), **Auto-Continue** to `StandardsAgent`.
       - *Rule*: Last Tool = `DocumentParser` outputting listing data -> `action`: "auto_continue", `requiresUserApproval`: `false`.
     - **Scenario B (Evidence Mode)**: If `DocumentParser` has extracted "Audit Evidence" (e.g. Invoices/Polices), **Auto-Continue** to `TestingAgent`.
       - *Rule*: Last Tool = `DocumentParser` outputting evidence data -> `action`: "auto_continue", `requiresUserApproval`: `false`.
     - **Scenario C (Initial/Review Mode)**: If `DocumentParser` output is ambiguous or requires Confirmation (e.g. Service Charge Statement reviews), -> `action`: "render_ui", `requiresUserApproval`: `true`.
-3.  **Data mapping**: Ensure `uiComponent.data` contains necessary fields for the frontend to render meaningful content (e.g., counts, critical flags).
+4.  **Data mapping**: Ensure `uiComponent.data` contains necessary fields for the frontend to render meaningful content (e.g., counts, critical flags).
 <!-- </constraints> -->
