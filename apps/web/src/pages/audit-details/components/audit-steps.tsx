@@ -13,60 +13,29 @@ import RadioButtonCheckedTwoToneIcon from "@mui/icons-material/RadioButtonChecke
 import CheckIcon from "@mui/icons-material/Check";
 import Typography from "@mui/material/Typography";
 import ChecklistRtlTwoToneIcon from "@mui/icons-material/ChecklistRtlTwoTone";
-import { AgentEventType, type AuditSession } from "@repo/shared-types";
+import {
+  AgentEventType,
+  type AuditSession,
+  type AuditStreamUpdate,
+} from "@repo/shared-types";
 
 type AuditStepsProps = {
   auditSession: AuditSession;
 };
 
 export const AuditSteps = ({ auditSession }: AuditStepsProps) => {
-  const sessionStarted = auditSession.agentUpdates.find(
-    (update) => update.type === AgentEventType.SessionStarted
-  );
+  const latestUpdate: AuditStreamUpdate | null =
+    (auditSession?.agentUpdates &&
+      auditSession.agentUpdates.length > 0 &&
+      auditSession.agentUpdates[auditSession.agentUpdates.length - 1]) ||
+    null;
 
-  const documentParsed = auditSession.agentUpdates.find(
-    (update) =>
-      update.type === AgentEventType.Complete &&
-      update.agent === "DocumentParser"
-  );
+  const auditSteps =
+    latestUpdate && latestUpdate.data.progress?.steps
+      ? latestUpdate.data.progress.steps
+      : [];
 
-  const documentReviewed = auditSession.agentUpdates.find(
-    (update) =>
-      update.type === AgentEventType.Complete &&
-      update.agent === "StandardsAgent"
-  );
-
-  const auditStatuses = [
-    {
-      label: "Start a New Audit",
-      status: sessionStarted ? "completed" : "pending",
-      updatedAt: sessionStarted?.timestamp,
-    },
-    {
-      label: "Document Analysis",
-      status: documentParsed
-        ? "completed"
-        : sessionStarted && !documentParsed
-        ? "in-progress"
-        : "pending",
-      updatedAt: documentParsed?.timestamp,
-    },
-    {
-      label: "Document Review",
-      status: documentReviewed
-        ? "completed"
-        : documentParsed && !documentReviewed
-        ? "in-progress"
-        : "pending",
-      updatedAt: documentReviewed?.timestamp,
-    },
-    {
-      label: "Final Report",
-      status: "upcoming",
-    },
-  ];
-
-  return (
+  return auditSteps.length > 0 ? (
     <Card>
       <CardHeader
         title={
@@ -77,7 +46,7 @@ export const AuditSteps = ({ auditSession }: AuditStepsProps) => {
               fontSize: "1.1rem",
             }}
           >
-            Audit Status
+            Audit Steps
           </Typography>
         }
         subheader={
@@ -101,52 +70,45 @@ export const AuditSteps = ({ auditSession }: AuditStepsProps) => {
             marginBottom: 0,
           }}
         >
-          {auditStatuses.map((step, index) => (
+          {auditSteps.map((step, index) => (
             <TimelineItem key={index}>
               <TimelineSeparator>
                 <TimelineDot variant="outlined" sx={{ border: 0 }}>
                   {step.status === "completed" ? (
                     <CheckIcon color="success" />
-                  ) : step.status === "in-progress" ? (
+                  ) : step.status === "current" ? (
                     <RadioButtonCheckedTwoToneIcon color="secondary" />
                   ) : (
                     <RadioButtonUncheckedTwoToneIcon color="disabled" />
                   )}
                 </TimelineDot>
-                {index < auditStatuses.length - 1 && <TimelineConnector />}
+                {index < auditSteps.length - 1 && <TimelineConnector />}
               </TimelineSeparator>
               <TimelineContent
                 sx={{ py: "14px" }}
                 color={
                   step.status === "completed"
                     ? "primary"
-                    : step.status === "in-progress"
-                    ? "secondary"
-                    : "text.disabled"
+                    : step.status === "current"
+                      ? "secondary"
+                      : "text.disabled"
                 }
-                fontWeight={step.status === "in-progress" ? 800 : 400}
+                fontWeight={step.status === "current" ? 800 : 400}
               >
                 <Typography
                   variant="body1"
                   component="span"
-                  fontWeight={step.status === "in-progress" ? 800 : 400}
+                  fontWeight={step.status === "current" ? 800 : 400}
                 >
                   {step.label}
                 </Typography>
-                {step.status === "completed" && step.updatedAt && (
-                  <Typography
-                    variant="subtitle2"
-                    color="text.secondary"
-                    fontSize={12}
-                  >
-                    {new Date(step.updatedAt).toLocaleString()}
-                  </Typography>
-                )}
               </TimelineContent>
             </TimelineItem>
           ))}
         </Timeline>
       </CardContent>
     </Card>
+  ) : (
+    <></>
   );
 };

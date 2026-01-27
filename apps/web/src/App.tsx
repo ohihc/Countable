@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Layout } from "./components/layouts/layout";
 import { GetStartedPage } from "./pages/get-started";
-import { AuditDetailPage } from "./pages/audit-detail";
+import { AuditDetailPage } from "./pages/audit-details";
 import "./App.css";
 
 function App() {
