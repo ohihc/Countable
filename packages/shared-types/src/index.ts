@@ -8,3 +8,4 @@ export * from './standards';
 export * from './market';
 export * from './learning';
 export * from './local-db';
+export * from './dtos';

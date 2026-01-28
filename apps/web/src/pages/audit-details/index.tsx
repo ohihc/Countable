@@ -30,11 +30,31 @@ import { AgentControl } from "./components/controls";
 export const AuditDetailPage = () => {
   const { sessionId } = useParams<{ sessionId: string }>();
 
-  const { session, updateSession, updateStatus, loadSessionFiles } =
-    useAuditSession(sessionId);
+  const {
+    session,
+    updateSession,
+    updateStatus,
+    loadSessionFiles,
+    markFilesAsHandled,
+  } = useAuditSession(sessionId);
   const { callFunctionStream } = useFirebaseFunction();
   const [isAuditing, setIsAuditing] = useState(false);
   const [latestMessage, setLatestMessage] = useState<string>("");
+
+  // const latestUpdate =
+  //   (session?.agentUpdates &&
+  //     session.agentUpdates.length > 0 &&
+  //     session.agentUpdates[session.agentUpdates.length - 1]) ||
+  //   null;
+
+  const latestUpdateIndex = (session?.agentUpdates || []).findLastIndex(
+    (update) => {
+      return update.status === "processed";
+    },
+  );
+
+  const latestUpdate =
+    latestUpdateIndex >= 0 ? session?.agentUpdates[latestUpdateIndex] : null;
 
   useEffect(() => {
     if (session?.id) {
@@ -52,15 +72,18 @@ export const AuditDetailPage = () => {
       session.id,
       sessionDetails,
     );
-    const loadedFiles = await loadSessionFiles(session.id);
+    // Load only unhandled files
+    const loadedFiles = await loadSessionFiles(session.id, false);
 
-    if (!loadedFiles || loadedFiles.length === 0) {
-      console.warn("[Audit] Missing loaded files for session", {
-        sessionId,
-        loadedFiles,
-      });
-      return;
-    }
+    // if (!loadedFiles || loadedFiles.length === 0) {
+    //   console.warn("[Audit] Missing loaded files for session", {
+    //     sessionId,
+    //     loadedFiles,
+    //   });
+    //   return;
+    // }
+
+    console.log("[Audit] start audit:", { status: session.status });
 
     // Skip if session already has results (to save API costs)
     if (
@@ -84,7 +107,7 @@ export const AuditDetailPage = () => {
     console.log("[Audit] Starting audit for session:", sessionId);
     console.log(
       "[Audit] Files to process:",
-      loadedFiles.map((f) => f.name),
+      (loadedFiles || []).map((f) => f.name),
     );
 
     // Update status to uploading
@@ -92,30 +115,37 @@ export const AuditDetailPage = () => {
 
     try {
       // Convert files to base64 for transmission
-      const filePromises = loadedFiles.map(async (file) => {
-        const buffer = await file.arrayBuffer();
-        const base64 = btoa(
-          new Uint8Array(buffer).reduce(
-            (data, byte) => data + String.fromCharCode(byte),
-            "",
-          ),
-        );
-        return {
-          content: base64,
-          mimeType: file.type,
-          filename: file.name,
-        };
-      });
+      let filesData: Array<{
+        content: string;
+        mimeType: string;
+        filename: string;
+      }> = [];
+      if (loadedFiles && loadedFiles.length > 0) {
+        const filePromises = loadedFiles.map(async (file) => {
+          const buffer = await file.arrayBuffer();
+          const base64 = btoa(
+            new Uint8Array(buffer).reduce(
+              (data, byte) => data + String.fromCharCode(byte),
+              "",
+            ),
+          );
+          return {
+            content: base64,
+            mimeType: file.type,
+            filename: file.name,
+          };
+        });
+        filesData = await Promise.all(filePromises);
 
-      const filesData = await Promise.all(filePromises);
+        // Mark files as handled so we don't re-upload them on resume
+        await markFilesAsHandled(
+          session.id,
+          filesData.map((f) => f.filename),
+        );
+      }
 
       // Update status to streaming
       await updateStatus(sessionId, SessionStatus.Streaming);
-
-      // Slice 01: Multi-agent Handshake
-      // Determine if this is a new session or resumption
-      // const uploadType = session?.interactionId ? "resume" : "initial";
-      const interactionId = session?.interactionId;
 
       const agentUpdates = [...(session?.agentUpdates || [])];
 
@@ -125,7 +155,8 @@ export const AuditDetailPage = () => {
           sessionId,
           files: filesData,
           // uploadType,
-          interactionId,
+          interactionId: latestUpdate?.interactionId,
+          nextInteractionGoal: latestUpdate?.data?.nextInteractionGoal,
         },
         onChunk: async (update) => {
           console.log("[Audit] Stream update:", update);
@@ -238,11 +269,11 @@ export const AuditDetailPage = () => {
     }
   };
 
-  const latestUpdate =
-    (session?.agentUpdates &&
-      session.agentUpdates.length > 0 &&
-      session.agentUpdates[session.agentUpdates.length - 1]) ||
-    null;
+  useEffect(() => {
+    if (session?.status && session.status === SessionStatus.Proceed) {
+      startAudit();
+    }
+  }, [session?.status]);
 
   if (!session) {
     return (
@@ -281,11 +312,7 @@ export const AuditDetailPage = () => {
         }}
         marginBottom={3}
       >
-        <AuditStatus
-          auditSession={session}
-          streamResponse={latestUpdate}
-          metadata={session.metadata}
-        />
+        <AuditStatus auditSession={session} metadata={session.metadata} />
         <Button
           variant="outlined"
           size="small"
@@ -294,7 +321,7 @@ export const AuditDetailPage = () => {
           Audit Log
         </Button>
       </Grid>
-      <Divider sx={{ mb: 3, borderColor: "#e9e9e9" }}  />
+      <Divider sx={{ mb: 3, borderColor: "#e9e9e9" }} />
       <Grid container direction="row" spacing={3}>
         <Grid size="grow">
           {isAuditing && (
@@ -312,36 +339,44 @@ export const AuditDetailPage = () => {
                 />
                 <br />
                 <br />
-                {session.agentUpdates.map((agentUpdate, index) => (
-                  <div
-                    key={index}
-                    style={{
-                      marginBottom: 3,
-                      borderBottom: "1px solid #eee",
-                      paddingBottom: 3,
-                      display: "flex",
-                    }}
-                  >
-                    <Typography
-                      variant="h5"
-                      fontFamily={"DM Serif Display, serif"}
-                      fontWeight={500}
-                      fontSize={18}
-                      sx={{
-                        transition: "all .3s ease-in-out",
-                        opacity:
-                          index === session.agentUpdates.length - 1 ? 1 : 0.3,
+                {[...session.agentUpdates]
+                  .slice(latestUpdateIndex)
+                  .map((agentUpdate, index) => (
+                    <div
+                      key={index}
+                      style={{
+                        marginBottom: 3,
+                        borderBottom: "1px solid #eee",
+                        paddingBottom: 3,
+                        display: "flex",
                       }}
                     >
-                      {agentUpdate.data.message}
-                    </Typography>
-                  </div>
-                ))}
+                      <Typography
+                        variant="h5"
+                        fontFamily={"DM Serif Display, serif"}
+                        fontWeight={500}
+                        fontSize={18}
+                        sx={{
+                          transition: "all .3s ease-in-out",
+                          opacity:
+                            index === session.agentUpdates.length - 1 ? 1 : 0.3,
+                        }}
+                      >
+                        {agentUpdate.data.message}
+                      </Typography>
+                    </div>
+                  ))}
               </CardContent>
             </Card>
           )}
           {!isAuditing && latestUpdate && (
-            <AgentControl agentUpdate={latestUpdate} />
+            <AgentControl
+              onProceed={async () => {
+                await updateStatus(session.id, SessionStatus.Proceed);
+              }}
+              sessionId={session.id}
+              agentUpdate={latestUpdate}
+            />
           )}
         </Grid>
         <Grid size="auto">

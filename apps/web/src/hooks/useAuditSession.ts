@@ -31,7 +31,14 @@ interface UseAuditSessionReturn {
 
   // File operations
   saveSessionFiles: (sessionId: string, files: File[]) => Promise<void>;
-  loadSessionFiles: (sessionId: string) => Promise<File[] | null>;
+  loadSessionFiles: (
+    sessionId: string,
+    handled?: boolean
+  ) => Promise<File[] | null>;
+  markFilesAsHandled: (
+    sessionId: string,
+    fileNames: string[]
+  ) => Promise<void>;
 
   // States
   isLoading: boolean;
@@ -214,18 +221,22 @@ export function useAuditSession(
     files: File[]
   ): Promise<void> => {
     try {
-      // For now, only store the first file (simplification)
-      // Can be extended to handle multiple files
       if (files.length > 0) {
-        await db.sessionFiles.put({
+        // Store all files
+        const sessionFiles = files.map((file) => ({
           sessionId: targetSessionId,
-          fileBlob: files[0],
-          fileName: files[0].name,
-          fileType: files[0].type,
-          fileSize: files[0].size,
+          fileBlob: file,
+          fileName: file.name,
+          fileType: file.type,
+          fileSize: file.size,
           storedAt: new Date(),
-        });
-        console.log("[useAuditSession] Files saved to IndexedDB");
+          handled: false,
+        }));
+
+        await db.storedFiles.bulkPut(sessionFiles);
+        console.log(
+          `[useAuditSession] ${files.length} files saved to IndexedDB`
+        );
       }
     } catch (err) {
       const errorMessage =
@@ -239,32 +250,94 @@ export function useAuditSession(
   /**
    * Load files from IndexedDB
    * Returns files if found, null if not found
+   * @param targetSessionId Session ID to load files from
+   * @param handled Optional filter for handled status
    */
   const loadSessionFiles = async (
-    targetSessionId: string
+    targetSessionId: string,
+    handled?: boolean
   ): Promise<File[] | null> => {
     try {
-      const storedFile = await db.sessionFiles.get(targetSessionId);
-      if (!storedFile) {
+      let collection = db.storedFiles
+        .where("sessionId")
+        .equals(targetSessionId);
+
+      if (handled !== undefined) {
+        collection = collection.filter((f) => f.handled === handled);
+      }
+
+      const storedFiles = await collection.toArray();
+
+      if (!storedFiles || storedFiles.length === 0) {
         return null;
       }
 
       // Convert Blob back to File
-      const file = new File([storedFile.fileBlob], storedFile.fileName, {
-        type: storedFile.fileType,
-      });
+      const files = storedFiles.map(
+        (storedFile) =>
+          new File([storedFile.fileBlob], storedFile.fileName, {
+            type: storedFile.fileType,
+          })
+      );
 
       console.log(
-        "[useAuditSession] Files loaded from IndexedDB:",
-        storedFile.fileName
+        `[useAuditSession] ${files.length} files loaded from IndexedDB`
       );
-      return [file];
+      return files;
     } catch (err) {
       const errorMessage =
         err instanceof Error ? err.message : "Failed to load files";
       setError(errorMessage);
       console.error("Error loading session files:", err);
       return null;
+    }
+  };
+
+  /**
+   * Mark files as handled
+   * Updates the handled flag for specific files in a session
+   */
+  const markFilesAsHandled = async (
+    targetSessionId: string,
+    fileNames: string[]
+  ): Promise<void> => {
+    try {
+      await db.transaction(
+        "rw",
+        [db.storedFiles, db.auditSessions],
+        async () => {
+          // 1. Update storedFiles (blobs)
+          await Promise.all(
+            fileNames.map((fileName) =>
+              // @ts-ignore - Compound index update
+              db.storedFiles.update([targetSessionId, fileName] as any, {
+                handled: true,
+              })
+            )
+          );
+
+          // 2. Update auditSessions (metadata)
+          // This triggers useLiveQuery updates for the session object
+          const session = await db.auditSessions.get(targetSessionId);
+          if (session) {
+            const updatedFiles = session.files.map((f) =>
+              fileNames.includes(f.name) ? { ...f, handled: true } : f
+            );
+            await db.auditSessions.update(targetSessionId, {
+              files: updatedFiles,
+            });
+          }
+        }
+      );
+      console.log(
+        `[useAuditSession] marked ${fileNames.length} files as handled`
+      );
+    } catch (err) {
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to update file status";
+      setError(errorMessage);
+      console.error("Error updating file status:", err);
+      throw err;
     }
   };
 
@@ -308,6 +381,7 @@ export function useAuditSession(
     // File operations
     saveSessionFiles,
     loadSessionFiles,
+    markFilesAsHandled,
 
     // States
     isLoading,

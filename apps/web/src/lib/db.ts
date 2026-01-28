@@ -9,21 +9,24 @@ export class CountableDB extends Dexie {
   // Typed tables
   auditSessions!: EntityTable<AuditSession, 'id'>;
   userPreferences!: EntityTable<UserPreferences, 'id'>;
-  sessionFiles!: EntityTable<SessionFile, 'sessionId'>;
+  storedFiles!: EntityTable<SessionFile, 'sessionId'>;
 
   constructor() {
     super('CountableAuditDB');
 
-    // Schema version 2 - added sessionFiles table
-    this.version(2).stores({
+    // Schema version 3 - updated sessionFiles to support multiple files and handled flag
+    this.version(3).stores({
       // auditSessions: indexed fields
       auditSessions: 'id, sessionId, status, createdAt, completedAt',
       
       // userPreferences: single record
       userPreferences: 'id',
       
-      // sessionFiles: file blob storage for resume capability
-      sessionFiles: 'sessionId, storedAt'
+      // Drop old table to handle PK change
+      sessionFiles: null,
+
+      // New table with compound key
+      storedFiles: '[sessionId+fileName], sessionId, handled, storedAt'
     });
   }
 }

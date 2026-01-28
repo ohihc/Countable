@@ -9,7 +9,6 @@ import type {
 
 type AuditStatusProps = {
   auditSession: AuditSession;
-  streamResponse: StreamResponse | null;
   metadata?: SessionMetadata;
 };
 export const AuditStatus = ({ auditSession }: AuditStatusProps) => {

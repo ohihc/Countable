@@ -10,6 +10,7 @@ export enum SessionStatus {
   Completed = "completed",
   Error = "error",
   Cancelled = "cancelled",
+  Proceed = "proceed",
 }
 
 /**
@@ -22,6 +23,7 @@ export interface LocalFileReference {
   size: number;
   uploadedAt: Date;
   checksum?: string;
+  handled?: boolean;
 }
 
 /**
@@ -34,6 +36,7 @@ export interface SessionFile {
   fileType: string;
   fileSize: number;
   storedAt: Date;
+  handled?: boolean;
 }
 
 /**
