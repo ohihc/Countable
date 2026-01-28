@@ -16,7 +16,7 @@ export const Footer = () => {
         zIndex: (theme) => theme.zIndex.drawer + 1,
       }}
     >
-      <Container maxWidth={false}>
+      <Container maxWidth="xl">
         <Stack
           direction={{ xs: "column", sm: "row" }}
           spacing={2}
@@ -24,10 +24,14 @@ export const Footer = () => {
           alignItems="center"
         >
           <Stack direction="column" spacing={2}>
-            <Typography variant="h3" color="primary.contrastText">
+            <Typography variant="h3" fontSize={22} color="primary.contrastText">
               Empowering leaseholders with <br /> AI-powered cost transparency.
             </Typography>
-            <Typography variant="body1" color="primary.contrastText">
+            <Typography
+              variant="body1"
+              fontSize={13}
+              color="primary.contrastText"
+            >
               © {new Date().getFullYear()} Countable. All rights reserved.
               <br />
               For informational purposes only. Not legal advice.

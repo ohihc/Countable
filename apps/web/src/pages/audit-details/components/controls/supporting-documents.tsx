@@ -1,7 +1,5 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import List from "@mui/material/List";
-import ListItem from "@mui/material/ListItem";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Button from "@mui/material/Button";
@@ -11,9 +9,11 @@ import Grid from "@mui/material/Grid";
 import CopyAllIcon from "@mui/icons-material/CopyAll";
 import IconButton from "@mui/material/IconButton";
 import Chip from "@mui/material/Chip";
-import Avatar from "@mui/material/Avatar";
-import ListItemAvatar from "@mui/material/ListItemAvatar";
-import DescriptionIcon from "@mui/icons-material/Description";
+import Stepper from "@mui/material/Stepper";
+import Step from "@mui/material/Step";
+import StepLabel from "@mui/material/StepLabel";
+import StepContent from "@mui/material/StepContent";
+import RadioButtonUncheckedTwoToneIcon from "@mui/icons-material/RadioButtonUncheckedTwoTone";
 import { styled } from "@mui/material/styles";
 
 import type { AgentControlProps } from ".";
@@ -102,8 +102,9 @@ export const SupportingDocuments = ({
                         }}
                       />
                     </Typography>
-                    <Divider sx={{ my: 2 }} />
+                    {!hasAuditEvidence && (
                       <>
+                        <Divider sx={{ my: 2 }} />
                         <Typography
                           variant="body2"
                           color="text.secondary"
@@ -145,19 +146,7 @@ export const SupportingDocuments = ({
                           </Grid>
                         </Box>
                       </>
-                    {/* {hasAuditEvidence && (
-                      <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        gutterBottom
-                      >
-                        We will now select a representative sample of charges
-                        for detailed investigation. This targeted approach
-                        allows us to efficiently verify costs while maintaining
-                        audit quality—similar to how professional auditors
-                        examine key transactions rather than every single entry.
-                      </Typography>
-                    )} */}
+                    )}
                   </Grid>
                   <Grid size="auto">
                     <Button
@@ -169,7 +158,9 @@ export const SupportingDocuments = ({
                       component="label"
                       disabled={hasAuditEvidence}
                     >
-                      {hasAuditEvidence ? `Uploaded` : `Upload ${requestedDoc.itemName}`}
+                      {hasAuditEvidence
+                        ? `Uploaded`
+                        : `Upload ${requestedDoc.itemName}`}
                       <VisuallyHiddenInput
                         type="file"
                         onChange={(event) =>
@@ -183,98 +174,97 @@ export const SupportingDocuments = ({
               {hasAuditEvidence && (
                 <CardContent
                   sx={{
-                    backgroundColor: "#eee",
                     borderTop: 1,
                     borderColor: "#e5e5e5",
                   }}
                 >
                   <Typography
-                    variant="body2"
+                    variant="h5"
+                    fontSize={14}
                     color="text.secondary"
+                    fontWeight={600}
                     gutterBottom
                   >
-                    Please upload the following evidence
+                    Upload Audit Evidence
                   </Typography>
-                  <List>
-                    {requestedDoc.auditEvidence.map((evidence: any) => (
-                      <ListItem
-                        key={evidence}
-                        secondaryAction={
-                          <Button
-                            variant="contained"
-                            color="primary"
-                            startIcon={<UploadFileTwoToneIcon />}
-                            role={undefined}
-                            component="label"
+                  <Stepper orientation="vertical">
+                    {[...requestedDoc.auditEvidence, "far"].map(
+                      (evidence: any, idx: number) => (
+                        <Step key={evidence} active>
+                          <StepLabel
+                            icon={
+                              <RadioButtonUncheckedTwoToneIcon color="secondary" />
+                            }
                           >
-                            Upload
-                            <VisuallyHiddenInput
-                              type="file"
-                              onChange={(event) =>
-                                handleFileUpload(event.target.files)
-                              }
-                            />
-                          </Button>
-                        }
-                        sx={{
-                          py: 2,
-                          borderBottom: 1,
-                          borderColor: "#ccc",
-                          alignItems: "flex-start",
-                        }}
-                      >
-                        <ListItemAvatar>
-                          <Avatar>
-                            <DescriptionIcon />
-                          </Avatar>
-                        </ListItemAvatar>
-                        <Box width="75%">
-                          <Typography variant="body1">{evidence}</Typography>
-                          <Typography
-                            variant="body2"
-                            color="text.secondary"
-                            gutterBottom
-                          >
-                            We have prepared a formal request letter on your
-                            behalf. Please copy the template or{" "}
-                            <Typography
-                              variant="button"
-                              color="secondary"
-                              sx={{ cursor: "pointer", fontSize: "0.875rem" }}
-                            >
-                              download the document
-                            </Typography>{" "}
-                            to send to your property management company.
-                          </Typography>
-
-                          <Box sx={{ mt: 2, p: 2, bgcolor: "#f5f5f5" }}>
-                            <Grid container spacing={2}>
-                              <Grid size="grow">
+                            Evidence {idx + 1}
+                          </StepLabel>
+                          <StepContent>
+                            <Typography fontWeight={700}>{evidence}</Typography>
+                            <Box sx={{ my: 1 }}>
+                              <Typography
+                                variant="body2"
+                                color="text.secondary"
+                                gutterBottom
+                              >
+                                We have prepared a formal request letter on your
+                                behalf. Please copy the template or{" "}
                                 <Typography
-                                  variant="caption"
-                                  display="block"
-                                  style={{
-                                    display: "-webkit-box",
-                                    WebkitLineClamp: 3,
-                                    WebkitBoxOrient: "vertical",
-                                    overflow: "hidden",
-                                    textOverflow: "ellipsis",
+                                  variant="button"
+                                  color="secondary"
+                                  sx={{
+                                    cursor: "pointer",
+                                    fontSize: "0.875rem",
                                   }}
                                 >
-                                  {requestedDoc.requestTemplate}
-                                </Typography>
-                              </Grid>
-                              <Grid size="auto">
-                                <IconButton size="small">
-                                  <CopyAllIcon />
-                                </IconButton>
-                              </Grid>
-                            </Grid>
-                          </Box>
-                        </Box>
-                      </ListItem>
-                    ))}
-                  </List>
+                                  download the document
+                                </Typography>{" "}
+                                to send to your property management company.
+                              </Typography>
+                              <Box sx={{ mb: 2, p: 2, bgcolor: "#f5f5f5" }}>
+                                <Grid container spacing={2}>
+                                  <Grid size="grow">
+                                    <Typography
+                                      variant="caption"
+                                      display="block"
+                                      style={{
+                                        display: "-webkit-box",
+                                        WebkitLineClamp: 3,
+                                        WebkitBoxOrient: "vertical",
+                                        overflow: "hidden",
+                                        textOverflow: "ellipsis",
+                                      }}
+                                    >
+                                      {requestedDoc.requestTemplate}
+                                    </Typography>
+                                  </Grid>
+                                  <Grid size="auto">
+                                    <IconButton size="small">
+                                      <CopyAllIcon />
+                                    </IconButton>
+                                  </Grid>
+                                </Grid>
+                              </Box>
+                              <Button
+                                variant="contained"
+                                color="secondary"
+                                startIcon={<UploadFileTwoToneIcon />}
+                                role={undefined}
+                                component="label"
+                              >
+                                Upload
+                                <VisuallyHiddenInput
+                                  type="file"
+                                  onChange={(event) =>
+                                    handleFileUpload(event.target.files)
+                                  }
+                                />
+                              </Button>
+                            </Box>
+                          </StepContent>
+                        </Step>
+                      ),
+                    )}
+                  </Stepper>
                 </CardContent>
               )}
             </Card>

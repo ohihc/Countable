@@ -165,73 +165,6 @@ export const AuditDetailPage = () => {
             agentUpdates,
           });
           setLatestMessage(update.data.message || "");
-
-          // switch (update.type) {
-          //   case AgentEventType.SessionStarted:
-          //     if (update.data?.interactionId) {
-          //       console.log(
-          //         "[Audit] Session started with interactionId:",
-          //         update.data.interactionId
-          //       );
-
-          //       await updateSession(sessionId, {
-          //         interactionId: update.data.interactionId,
-          //         status: SessionStatus.Streaming,
-          //         updatedAt: new Date(),
-          //       });
-          //     }
-          //     break;
-
-          //   case AgentEventType.Complete:
-          //     await updateSession(sessionId, {
-          //       updatedAt: new Date(),
-          //       metadata: {
-          //         ...session?.metadata,
-          //         parsedData: update.data,
-          //       },
-          //       totalItems: update.data.metadata?.itemCount || 0,
-          //     });
-          //     console.log("[Audit] Results saved to IndexedDB");
-          //     break;
-
-          //   case AgentEventType.SessionPending:
-          //     await updateSession(sessionId, {
-          //       status: SessionStatus.Pending,
-          //     });
-          //     break;
-
-          //   case AgentEventType.Error:
-          //     await updateSession(sessionId, {
-          //       status: SessionStatus.Error,
-          //       error: update.message,
-          //     });
-          //     break;
-          // }
-          // console.log(`[${update.type}] ${update.agent}:`, update.message);
-          // if (update.data) {
-          //   console.log("[Audit] Data:", update.data);
-          // }
-
-          // // Handle session initialization (Slice 01)
-          // if (
-          //   update.type === AgentEventType.SessionStarted &&
-          //   update.data?.interactionId
-          // ) {
-          //   console.log(
-          //     "[Audit] Session started with interactionId:",
-          //     update.data.interactionId
-          //   );
-          //   if (updateSession) {
-          //     await updateSession(sessionId, {
-          //       interactionId: update.data.interactionId,
-          //     });
-          //   }
-          // }
-
-          // // Store final result data if it's the parsing complete event
-          // if (update.type === AgentEventType.Complete && update.data) {
-          //   finalResult = update;
-          // }
         },
         onComplete: async () => {
           console.log("[Audit] Streaming completed");
@@ -294,6 +227,10 @@ export const AuditDetailPage = () => {
     );
   }
 
+  const agentUpdateSinceLastInteraction = [...session.agentUpdates].slice(
+    latestUpdateIndex >= 0 ? latestUpdateIndex : 0,
+  );
+
   return (
     <Box
       sx={{
@@ -339,33 +276,31 @@ export const AuditDetailPage = () => {
                 />
                 <br />
                 <br />
-                {[...session.agentUpdates]
-                  .slice(latestUpdateIndex)
-                  .map((agentUpdate, index) => (
-                    <div
-                      key={index}
-                      style={{
-                        marginBottom: 3,
-                        borderBottom: "1px solid #eee",
-                        paddingBottom: 3,
-                        display: "flex",
+                {agentUpdateSinceLastInteraction.map((agentUpdate, index) => (
+                  <div
+                    key={index}
+                    style={{
+                      marginBottom: 3,
+                      borderBottom: "1px solid #eee",
+                      paddingBottom: 3,
+                      display: "flex",
+                    }}
+                  >
+                    <Typography
+                      variant="h5"
+                      fontFamily={"DM Serif Display, serif"}
+                      fontWeight={500}
+                      fontSize={18}
+                      sx={{
+                        transition: "all .3s ease-in-out",
+                        opacity:
+                          index === agentUpdateSinceLastInteraction.length - 1 ? 1 : 0.3,
                       }}
                     >
-                      <Typography
-                        variant="h5"
-                        fontFamily={"DM Serif Display, serif"}
-                        fontWeight={500}
-                        fontSize={18}
-                        sx={{
-                          transition: "all .3s ease-in-out",
-                          opacity:
-                            index === session.agentUpdates.length - 1 ? 1 : 0.3,
-                        }}
-                      >
-                        {agentUpdate.data.message}
-                      </Typography>
-                    </div>
-                  ))}
+                      {agentUpdate.data.message}
+                    </Typography>
+                  </div>
+                ))}
               </CardContent>
             </Card>
           )}

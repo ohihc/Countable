@@ -9,7 +9,6 @@ import { Footer } from "./footer";
 import { HistoryMenu } from "./history-menu";
 
 export const Layout = () => {
-
   const location = useLocation();
 
   return (
@@ -25,7 +24,7 @@ export const Layout = () => {
         position="fixed"
         sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
       >
-        <Container maxWidth={false}>
+        <Container maxWidth="xl">
           <Link to="/" style={{ textDecoration: "none" }}>
             <img
               style={{ display: "block", width: 150, padding: "24px 0" }}
@@ -36,9 +35,9 @@ export const Layout = () => {
           </Link>
         </Container>
       </AppBar>
-      <Box sx={{ flex: 1, display: "flex", mt: 10 }}>
+      <Box sx={{ flex: 1, display: "flex", mt: 10, justifyContent: "center", mx: "auto", width: "100%" }} maxWidth="xl">
         <Stack direction="row" sx={{ flex: 1 }}>
-          {location.pathname === '/' && <HistoryMenu />}
+          {location.pathname === "/" && <HistoryMenu />}
           <Box sx={{ display: "flex", flex: 1 }}>
             <Outlet />
           </Box>
