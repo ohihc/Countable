@@ -9,12 +9,15 @@ import {
   MarketResearchDtoSchema,
   PlanningAgentDtoSchema,
   RouterResponseSchema,
+  StandardsAgentDtoSchema,
   TestingAgentDtoSchema,
   UIRouterResponseSchema,
 } from "./types/router-response.schema";
 import { DocumentParserAgent } from "./agents/document-parser";
 import { DocumentParserOutputSchema } from "./types/document-parser.schema";
 import { plan } from "./agents/planning-agent";
+import { executeStandardsAgent } from "./agents/standards-agent";
+import { executeLegalDocumentAgent } from "./agents/legal-document-agent";
 
 type OrchestrateDto = {
   payload?: {
@@ -64,8 +67,8 @@ export const orchestrate = async function* ({
     ),
     previous_interaction_id: interactionId,
     generation_config: {
-      temperature: 0.3,
-      thinking_level: "medium",
+      temperature: 1.0,
+      thinking_level: "low",
     },
     tools: [
       {
@@ -93,7 +96,7 @@ export const orchestrate = async function* ({
         name: "StandardsAgent",
         description:
           "Determine ISA 500 audit evidence requirements for the flagged items.",
-        parameters: z.toJSONSchema(PlanningAgentDtoSchema),
+        parameters: z.toJSONSchema(StandardsAgentDtoSchema),
       },
       {
         type: "function",
@@ -152,49 +155,55 @@ export const orchestrate = async function* ({
       }
 
       if (output.name === "PlanningAgent") {
-        agentResult = plan(
+        agentResult = await plan(
           output.arguments as z.infer<typeof PlanningAgentDtoSchema>,
         );
       }
 
       if (output.name === "DocumentAgent") {
-        const docAgentInput = output.arguments as unknown as z.infer<
-          typeof DocumentAgentDtoSchema
-        >;
+        // const docAgentInput = output.arguments as unknown as z.infer<
+        //   typeof DocumentAgentDtoSchema
+        // >;
 
-        agentResult = {
-          items: docAgentInput.items.map((item) => ({
-            documentType: item.documentType,
-            item: item.item,
-            requestDocumentContent:
-              'Based on the provided document data, the item "' +
-              item.item +
-              '" falls within the timeframe from ' +
-              item.timeframe.startDate +
-              " to " +
-              item.timeframe.endDate +
-              ". Key insights include [INSIGHT_PLACEHOLDER].",
-          })),
-        };
+        // agentResult = {
+        //   items: docAgentInput.items.map((item) => ({
+        //     documentType: item.documentType,
+        //     item: item.item,
+        //     requestDocumentContent:
+        //       'Based on the provided document data, the item "' +
+        //       item.item +
+        //       '" falls within the timeframe from ' +
+        //       item.timeframe.startDate +
+        //       " to " +
+        //       item.timeframe.endDate +
+        //       ". Key insights include [INSIGHT_PLACEHOLDER].",
+        //   })),
+        // };
+        agentResult = await executeLegalDocumentAgent(
+          output.arguments as z.infer<typeof DocumentAgentDtoSchema>,
+        );
       }
 
       if (output.name === "StandardsAgent") {
-        agentResult = {
-          sampleSize: 1,
-          itemsRequireAuditEvidence: [
-            {
-              name: "Estate Manager pay slip for June 2024",
-              requiredEvidence: "Copy of the pay slip",
-              detailedListingItem: {
-                name: "Estate Manager",
-                amount: 61452,
-                category: "Management & Administration",
-                year: 2024,
-                notes: "Base salary: £54,000 | Employer NI (13.8%): £7,452",
-              },
-            },
-          ],
-        };
+        // agentResult = {
+        //   sampleSize: 1,
+        //   itemsRequireAuditEvidence: [
+        //     {
+        //       name: "Estate Manager pay slip for June 2024",
+        //       requiredEvidence: "Copy of the pay slip",
+        //       detailedListingItem: {
+        //         name: "Estate Manager",
+        //         amount: 61452,
+        //         category: "Management & Administration",
+        //         year: 2024,
+        //         notes: "Base salary: £54,000 | Employer NI (13.8%): £7,452",
+        //       },
+        //     },
+        //   ],
+        // };
+        agentResult = await executeStandardsAgent(
+          output.arguments as z.infer<typeof StandardsAgentDtoSchema>,
+        );
       }
 
       if (output.name === "TestingAgent") {
@@ -256,7 +265,7 @@ export const orchestrate = async function* ({
           },
         ],
         generation_config: {
-          temperature: 0.0,
+          temperature: 1.0,
           thinking_level: "low",
         },
       });
@@ -283,8 +292,8 @@ export const orchestrate = async function* ({
     ),
     previous_interaction_id: lastInteractionId,
     generation_config: {
-      temperature: 0.3,
-      thinking_level: "medium",
+      temperature: 1.0,
+      thinking_level: "high",
     },
     response_format: z.toJSONSchema(UIRouterResponseSchema),
     response_mime_type: "application/json",
