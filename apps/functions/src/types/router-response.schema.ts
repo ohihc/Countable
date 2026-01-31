@@ -1,5 +1,6 @@
 import { messaging } from "firebase-admin";
 import { file, z } from "zod";
+import { PlanningAgentOutputSchema } from "./planning-agent.schema";
 
 // Button types for UI rendering
 const ButtonTypeSchema = z.enum([
@@ -142,6 +143,23 @@ export const PlanningAgentDtoSchema = z.object({
     .describe("Array of parsed line items from the document"),
 });
 
+export const StandardsAgentDtoSchema = z.object({
+  totalAmount: z.number().describe("Total amount of the service charge"),
+  currency: z.string().describe("Currency of the amounts"),
+  materiality: z.number().describe("Materiality threshold amount"),
+  flaggedItems: z
+    .array(
+      z.object({
+        name: z.string().describe("Name of the flagged item"),
+        description: z.string().describe("Description of the flagged item"),
+        amount: z.number().describe("Amount for the flagged item"),
+        category: z.string().describe("Category assigned to the flagged item"),
+        flagReason: z.string().describe("Reason why the item was flagged"),
+      }),
+    )
+    .describe("Array of flagged items based on standards compliance"),
+});
+
 export const DocumentAgentDtoSchema = z.object({
   items: z
     .array(
@@ -159,6 +177,18 @@ export const DocumentAgentDtoSchema = z.object({
       }),
     )
     .describe("Array of items to generate document content for"),
+  serviceChargeDetails: z
+    .object({
+      period: z.string().describe("Service charge period"),
+      totalCharges: z.number().describe("Total service charge amount"),
+      materialityThreshold: z
+        .number()
+        .describe("Overall materiality threshold"),
+    })
+    .describe("Service charge details"),
+  detailedListingMetadata: PlanningAgentOutputSchema.optional().describe(
+    "Detailed listing metadata associated with the items",
+  ),
 });
 
 export const TestingAgentDtoSchema = z.object({
@@ -255,10 +285,6 @@ export const UIRouterResponseSchema = z.object({
         status: z.enum(["pending", "current", "completed"]),
       }),
     ),
-    flaggedItems: z
-      .array(z.record(z.string(), z.any()))
-      .optional()
-      .describe("Real-time state of items in the Investigation phase"),
     // flaggedItems: z
     //   .array(
     //     z.object({
@@ -277,17 +303,49 @@ export const UIRouterResponseSchema = z.object({
     //   .optional()
     // .describe("Real-time state of items in the Investigation phase"),
   }),
-  uiComponent: z.object({
-    type: z.enum([
+  flaggedItems: z
+    .array(
+      z.object({
+        name: z.string().describe("Name of the flagged item"),
+        status: z
+          .string()
+          .describe('Status (e.g., "awaiting_listing", "tested")'),
+        requiredListings: z
+          .array(z.string())
+          .optional()
+          .describe("Required detailed listings for the item"),
+        listingStatus: z
+          .enum(["not_received", "received"])
+          .optional()
+          .describe("Status of the detailed listing"),
+        requiredEvidence: z
+          .array(z.string())
+          .optional()
+          .describe("Required evidence documents for the item"),
+        evidenceStatus: z
+          .enum(["not_received", "received"])
+          .optional()
+          .describe("Status of the evidence documents"),
+        testResult: z
+          .enum(["Pass", "Fail"])
+          .nullable()
+          .optional()
+          .describe("Result of testing the item"),
+      }),
+    )
+    .optional()
+    .describe("Real-time state of items in the Investigation phase"),
+  uiComponent: z
+    .enum([
       "parsed_data_review",
       "threshold_violation_report",
       "document_upload_prompt",
       "testing_results_review",
       "final_report",
       "none",
-    ]),
-    data: z.record(z.string(), z.any()),
-  }),
+    ])
+    .describe("Type of UI component to render"),
+  uiComponentData: z.record(z.string(), z.any()).describe("Data for the UI component"),
 });
 
 export type RouterResponse = z.infer<typeof RouterResponseSchema>;
