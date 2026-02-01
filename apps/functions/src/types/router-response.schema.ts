@@ -1,8 +1,13 @@
 import { messaging } from "firebase-admin";
 import { file, z } from "zod";
-import { PlanningAgentOutputSchema } from "./planning-agent.schema";
+import {
+  PlanningAgentOutputSchema,
+  RequiredListingSchema,
+} from "./planning-agent.schema";
 import { DocumentParserOutputSchema } from "./document-parser.schema";
 import { StandardsAgentOutputSchema } from "./standards-agent.schema";
+import { TestingAgentOutputSchema } from "./testing-agent.schema";
+import { MarketResearchOutputSchema } from "./market-research.schema";
 
 // Button types for UI rendering
 const ButtonTypeSchema = z.enum([
@@ -210,66 +215,91 @@ export const TestingAgentDtoSchema = z.object({
     category: z.string().describe("Category of the flagged item"),
     year: z.number().describe("Year of the flagged item"),
   }),
-  uploadedEvidence: z.array(
-    z.object({
-      evidenceType: z.enum([
-        "employment_contracts",
-        "payroll_records",
-        "bank_statements",
-        "hmrc_records",
-        "insurance_policy",
-        "maintenance_contract",
-        // ... other types
-      ]),
-      lineItems: z.array(
-        z.object({
-          name: z.string(),
-          amount: z.number(),
-          category: z.string(),
-          year: z.number(),
-          notes: z.string(),
+  uploadedEvidence: z
+    .array(
+      z.object({
+        evidenceType: z.enum([
+          "employment_contracts",
+          "payroll_records",
+          "bank_statements",
+          "hmrc_records",
+          "insurance_policy",
+          "maintenance_contract",
+          // ... other types
+        ]),
+        lineItems: z.array(
+          z.object({
+            name: z.string(),
+            amount: z.number(),
+            category: z.string(),
+            year: z.number(),
+            notes: z.string(),
+          }),
+        ),
+        uploadedAt: z.string(),
+        documentMetadata: z.object({
+          filename: z.string(),
+          fileType: z.string(),
+          itemCount: z.number(),
         }),
-      ),
-      uploadedAt: z.string(),
-      documentMetadata: z.object({
-        filename: z.string(),
-        fileType: z.string(),
-        itemCount: z.number(),
       }),
-    }),
-  ).describe("Array of all uploaded evidence documents, user will upload multiple times, each time adding to this array"),
+    )
+    .describe(
+      "Array of all uploaded evidence documents, user will upload multiple times, each time adding to this array",
+    ),
   standardAgentOutput: StandardsAgentOutputSchema.describe(
     "Output from the Standards Agent for context",
   ),
 });
 
 export const MarketResearchDtoSchema = z.object({
-  statementItems: z
-    .array(
-      z.object({
-        name: z.string().describe("Name of the statement item"),
-        amount: z.number().describe("Amount of the statement item"),
-        category: z.string().describe("Category of the statement item"),
-        year: z.number().describe("Year of the statement item"),
-      }),
-    )
-    .describe("Array of the initial statement items"),
-  flaggedItems: z
-    .array(
-      z.object({
-        name: z.string().describe("Name of the flagged item"),
-        amount: z.number().describe("Amount associated with the flagged item"),
-        category: z.string().describe("Category of the flagged item"),
-        year: z.number().describe("Year of the flagged item"),
-      }),
-    )
-    .describe("Array of flagged items to research against market data"),
-  evidenceDocuments: z
-    .array(DocumentAgentDtoSchema)
-    .describe("Array of document data to use as market evidence"),
+  itemsToBenchmark: z.array(
+    z.object({
+      itemName: z.string().describe("Name of the line item or employee role"),
+      category: z
+        .string()
+        .describe(
+          "Category (e.g., Management & Administration, Concierge Services)",
+        ),
+      claimedAmount: z.number().describe("Amount claimed in service charge"),
+      isPerUnitShare: z
+        .boolean()
+        .describe("True if claimedAmount is a per-unit share, false if it is the total estate cost"),
+      evidencedAmount: z
+        .number()
+        .optional()
+        .describe("Amount evidenced by documents (if tested)"),
+      testResult: z
+        .enum(["PASS", "FAIL", "INCONCLUSIVE"])
+        .optional()
+        .describe("Result from TestingAgent (if applicable)"),
+      discrepancy: z.number().optional(),
+      discrepancyPercentage: z.number().optional(),
+    }),
+  ),
+
+  propertyDetails: z.object({
+    unitCount: z.number(),
+    location: z.string(),
+    postcode: z.string(),
+  }),
+
+  auditYear: z.number(),
 });
 
-export const LearningAgentDtoSchema = z.object({
+export const ReportAgentDtoSchema = z.object({
+  auditMetadata: z.object({
+    propertyAddress: z.string().describe("Address of the property, if available"),
+    unitCount: z.number().describe("Number of units in the property"),
+    location: z.string().describe("Location of the property, e.g., 'London Zone 2'"),
+    postcode: z.string().describe("Postcode of the property if available"),
+    auditPeriod: z.object({
+      startDate: z.string(),
+      endDate: z.string(),
+    }),
+    totalServiceCharge: z.number(),
+    reportGeneratedDate: z.string(),
+  }),
   statementItems: z
     .array(
       z.object({
@@ -281,22 +311,15 @@ export const LearningAgentDtoSchema = z.object({
     )
     .describe("Array of the initial statement items"),
   flaggedItems: z
-    .array(
-      z.object({
-        name: z.string().describe("Name of the flagged item"),
-        amount: z.number().describe("Amount associated with the flagged item"),
-        category: z.string().describe("Category of the flagged item"),
-        year: z.number().describe("Year of the flagged item"),
-      }),
-    )
+    .array(RequiredListingSchema)
     .describe("Array of flagged items to research against market data"),
-  evidenceDocuments: z
-    .array(DocumentAgentDtoSchema)
-    .describe("Array of document data to use as market evidence"),
-  testingResults: z.array(z.any()).describe("Array of testing results data"),
-  marketResearchResults: z
-    .array(z.any())
-    .describe("Array of market research results data"),
+  evidenceDocuments: StandardsAgentOutputSchema.describe(
+    "Samples and audit evidence details",
+  ),
+  testingResults: TestingAgentOutputSchema.describe("Testing results details"),
+  marketResearchResults: MarketResearchOutputSchema.describe(
+    "Market research details",
+  ),
 });
 
 export const UIRouterResponseSchema = z.object({
