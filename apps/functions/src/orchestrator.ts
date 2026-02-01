@@ -5,7 +5,7 @@ import { z } from "zod";
 import {
   DocumentAgentDtoSchema,
   DocumentParserDtoSchema,
-  LearningAgentDtoSchema,
+  ReportAgentDtoSchema,
   MarketResearchDtoSchema,
   PlanningAgentDtoSchema,
   RouterResponseSchema,
@@ -18,6 +18,9 @@ import { DocumentParserOutputSchema } from "./types/document-parser.schema";
 import { plan } from "./agents/planning-agent";
 import { executeStandardsAgent } from "./agents/standards-agent";
 import { executeLegalDocumentAgent } from "./agents/legal-document-agent";
+import { executeTestingAgent } from "./agents/testing-agent";
+import { conductMarketResearch } from "./agents/market-research-agent";
+import { generateFinalReport } from "./agents/report-agent";
 
 type OrchestrateDto = {
   payload?: {
@@ -40,10 +43,20 @@ export const orchestrate = async function* ({
 
   const interactionId = payload?.interactionId;
 
+  const processingMessages = [
+    "Analysing the previous steps to determine the next step...",
+    "Reviewing progress to decide on the subsequent action...",
+    "Evaluating current state to plan the next move...",
+    "Assessing the workflow to identify the next required agent...",
+  ];
+
   yield {
     status: "processing",
     data: {
-      message: "Determining next agent to invoke...",
+      message:
+        processingMessages[
+          Math.floor(Math.random() * processingMessages.length)
+        ],
     },
     datetime: new Date().toISOString(),
     interactionId: interactionId || null,
@@ -114,10 +127,10 @@ export const orchestrate = async function* ({
       },
       {
         type: "function",
-        name: "LearningAgent",
+        name: "ReportAgent",
         description:
           "Generates the final audit report based on all collected data and analysis",
-        parameters: z.toJSONSchema(LearningAgentDtoSchema),
+        parameters: z.toJSONSchema(ReportAgentDtoSchema),
       },
     ],
   });
@@ -130,10 +143,20 @@ export const orchestrate = async function* ({
 
   for (const output of routerInteraction.outputs) {
     if (output.type === "function_call") {
+      const engagingMessages = [
+        `Engaging with ${output.name} to process the request...`,
+        `Calling upon ${output.name} to handle this task...`,
+        `Initiating ${output.name} for the next phase...`,
+        `Handing over to ${output.name} to proceed...`,
+      ];
+
       yield {
         status: "processing",
         data: {
-          message: `Invoking tool: ${output.name}...`,
+          message:
+            engagingMessages[
+              Math.floor(Math.random() * engagingMessages.length)
+            ],
           arguments: output.arguments,
         },
         datetime: new Date().toISOString(),
@@ -189,46 +212,37 @@ export const orchestrate = async function* ({
       }
 
       if (output.name === "TestingAgent") {
-        agentResult = {
-          testResults: [
-            {
-              name: "Estate Manager pay slip for June 2024",
-              testPerformed: "Verified existence and accuracy of pay slip.",
-              pass: true,
-              notes:
-                "Pay slip matches detailed listing item and shows correct salary and NI contributions.",
-            },
-          ],
-        };
+        agentResult = await executeTestingAgent(
+          output.arguments as z.infer<typeof TestingAgentDtoSchema>,
+        );
       }
 
       if (output.name === "MarketResearch") {
-        agentResult = {
-          inflationRates: 0.025,
-          marketTrends: [
-            "The property management sector is experiencing a steady growth due to increased demand for rental properties.",
-            "Rising interest rates are impacting mortgage affordability, leading to a shift towards long-term rentals.",
-          ],
-          managementFeesComparison: {
-            averageFeePercentage: 0.1,
-            ourFeePercentage: 0.08,
-            notes:
-              "Our management fees are competitive compared to the market average.",
-          },
-        };
+        agentResult = await conductMarketResearch(
+          output.arguments as z.infer<typeof MarketResearchDtoSchema>,
+        );
       }
 
-      if (output.name === "LearningAgent") {
-        agentResult = {
-          finalAuditReport:
-            "Based on the comprehensive analysis conducted throughout the audit process, including document parsing, planning, standards assessment, testing, and market research, we have compiled the following findings and recommendations: [FINAL_REPORT_PLACEHOLDER].",
-        };
+      if (output.name === "ReportAgent") {
+        agentResult = await generateFinalReport(
+          output.arguments as z.infer<typeof ReportAgentDtoSchema>,
+        );
       }
+
+      const completionMessages = [
+        `${output.name} has completed. Analysing the results...`,
+        `${output.name} finished. Reviewing the output...`,
+        `${output.name} is done. Evaluating the findings...`,
+        `Task by ${output.name} complete. Processing results...`,
+      ];
 
       yield {
         status: "processing",
         data: {
-          message: `Tool ${output.name} completed, adding result to interaction...`,
+          message:
+            completionMessages[
+              Math.floor(Math.random() * completionMessages.length)
+            ],
           agentResult,
         },
         datetime: new Date().toISOString(),
@@ -256,10 +270,20 @@ export const orchestrate = async function* ({
     }
   }
 
+  const summarizingMessages = [
+    `All agents have finished their tasks. Summarising next steps...`,
+    `All tasks completed. Compiling the path forward...`,
+    `Agent activities concluded. Formulating next steps...`,
+    `Workflow execution finished. Preparing summary...`,
+  ];
+
   yield {
     status: "processing",
     data: {
-      message: `Tools invocation completed, finalizing next steps...`,
+      message:
+        summarizingMessages[
+          Math.floor(Math.random() * summarizingMessages.length)
+        ],
     },
     datetime: new Date().toISOString(),
     interactionId: lastInteractionId,
@@ -281,10 +305,20 @@ export const orchestrate = async function* ({
     response_mime_type: "application/json",
   });
 
+  const finalizingMessages = [
+    "Processing complete. Finalising...",
+    "Wrapping up operations. Finalising...",
+    "Execution done. Completing the process...",
+    "All steps finished. Finalising output...",
+  ];
+
   yield {
     status: "processing",
     data: {
-      message: "Orchestration completed successfully, finalizing...",
+      message:
+        finalizingMessages[
+          Math.floor(Math.random() * finalizingMessages.length)
+        ],
     },
     interactionId: uiRouterInteraction.id,
     datetime: new Date().toISOString(),
