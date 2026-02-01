@@ -5,16 +5,17 @@ export const phase2Mocks = {
       {
         status: "processing",
         data: {
-          message: "Determining next agent to invoke...",
+          message:
+            "Assessing the workflow to identify the next required agent...",
         },
-        datetime: "2026-01-25T22:56:17.502Z",
+        datetime: "2026-02-01T14:36:46.562Z",
         interactionId:
-          "v1_ChdTWjkyYWZ5dkw1V1R4TjhQemVqRXVRcxIXWTU5MmFZcnlCNHI2dmRJUGh1YTQtQU0",
+          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXSDJKX2FjU3FIS080bnNFUGxJMl8yUVE",
       },
       {
         status: "processing",
         data: {
-          message: "Invoking tool: PlanningAgent...",
+          message: "Handing over to PlanningAgent to proceed...",
           arguments: {
             currency: "GBP",
             documentType: "ServiceChargeStatement",
@@ -315,52 +316,93 @@ export const phase2Mocks = {
             totalAmount: 6046.82,
           },
         },
-        datetime: "2026-01-25T22:56:26.924Z",
+        datetime: "2026-02-01T14:36:56.195Z",
         interactionId:
-          "v1_ChdTWjkyYWZ5dkw1V1R4TjhQemVqRXVRcxIXbVo5MmFkSDhLSmJreE44UDFkZTJnUWc",
+          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXQ1dWX2FkeldKb0RObnNFUHRKV1B1UVE",
       },
       {
         status: "processing",
         data: {
-          message:
-            "Tool PlanningAgent completed, adding result to interaction...",
+          message: "PlanningAgent is done. Evaluating the findings...",
           agentResult: {
             threshold: 1269.8321999999998,
             thresholdPercentage: 0.21,
-            itemsToTest: ["Wages incl. N.I"],
+            flaggedItems: [
+              {
+                amount: 1310.18,
+                category: "Management",
+                description: "Wages incl. N.I",
+              },
+            ],
+            rationale:
+              "Management fees are particularly sensitive to leaseholders \n(primary users) who focus on this component as representing the \nmanaging agent's margin. Per RICS Code best practice, management \nfees should not exceed 15% of total charges, making smaller \nvariations significant to user decisions.",
+            requiredListings: [
+              {
+                listingName:
+                  "Comprehensive Payroll and Site Allocation Schedule",
+                description:
+                  "A consolidated schedule of all personnel costs charged to the service charge account, detailing individual employee components, statutory contributions (NI and Pension), and the specific methodology and percentage used to allocate these costs to the property.",
+                flaggedItemName: "Wages incl. N.I",
+                flaggedItemCategory: "Management",
+                rationale: {
+                  isa315Assertion: [
+                    "Occurrence",
+                    "Accuracy",
+                    "Classification",
+                    "Cut-off",
+                  ],
+                  isa500EvidenceLevel: "internal_documentary",
+                  ricsCodeReference:
+                    "RICS 3.4 - Staffing costs and recovery transparency",
+                  professionalJudgment:
+                    "Personnel costs are high-risk due to complex statutory calculations and the subjectivity of site-specific allocations. A single comprehensive schedule allows the auditor to simultaneously verify the mathematical accuracy of the NI/Wage calculation and the validity of the cost-sharing ratio applied to the service charge fund.",
+                },
+                timeframe: {
+                  startDate: "2023-01-01",
+                  endDate: "2023-12-31",
+                },
+                exampleFormat:
+                  "EmployeeID | Period | Basic Pay | Employer NI | Pension | Total Gross | Site Allocation % | Amount Charged to SC",
+                productionScalingNote:
+                  "In a production deployment, this integrated schedule would be split into three specialized listings: (1) A Payroll Transaction Ledger for individual pay components, (2) A Staff Allocation Matrix mapped to timesheets or contracts to verify the classification assertion, and (3) An HMRC RTI Reconciliation schedule to ensure the completeness of statutory deductions.",
+              },
+            ],
+            productionScalingNote:
+              "In a production deployment, each flagged item would trigger multiple granular listings. For staffing, this includes separating raw payroll data from allocation workpapers and statutory filings. This ensures that testing for 'Accuracy' (payroll calculations) is separated from testing for 'Classification' (site-specific allocation methodology), allowing for more targeted sampling and higher audit quality.",
           },
         },
-        datetime: "2026-01-25T22:56:26.924Z",
+        datetime: "2026-02-01T14:37:05.356Z",
         interactionId:
-          "v1_ChdTWjkyYWZ5dkw1V1R4TjhQemVqRXVRcxIXbVo5MmFkSDhLSmJreE44UDFkZTJnUWc",
+          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXQ1dWX2FkeldKb0RObnNFUHRKV1B1UVE",
       },
       {
         status: "processing",
         data: {
-          message: "Tools invocation completed, finalizing next steps...",
+          message: "Workflow execution finished. Preparing summary...",
         },
-        datetime: "2026-01-25T22:56:30.378Z",
+        datetime: "2026-02-01T14:37:10.608Z",
         interactionId:
-          "v1_ChdTWjkyYWZ5dkw1V1R4TjhQemVqRXVRcxIXblo5MmFkdnJCc082eE44UDNPbmM0UU0",
+          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXRjJWX2FhYkFPTHlhdmRJUGpmaXl3UVU",
       },
       {
         status: "processing",
         data: {
-          message: "Orchestration completed successfully, finalizing...",
+          message: "Wrapping up operations. Finalising...",
         },
         interactionId:
-          "v1_ChdTWjkyYWZ5dkw1V1R4TjhQemVqRXVRcxIXb1o5MmFiemtINWpZdmRJUG9iQ0V5QW8",
-        datetime: "2026-01-25T22:56:34.960Z",
+          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXSG1WX2FkVEpIUGpya2RVUDNaaTYwUVk",
+        datetime: "2026-02-01T14:37:16.920Z",
       },
       {
         status: "processed",
         data: {
           phase: 2,
           message:
-            "Risk assessment complete. 'Wages incl. N.I' (GBP 1,310.18) exceeds the calculated materiality threshold of GBP 1,269.83 and requires further investigation.",
+            "Risk assessment complete. I have identified 'Wages incl. N.I' as a flagged item requiring further investigation based on the calculated materiality threshold.",
           action: "render_ui",
           requiresUserApproval: true,
-          nextInteractionGoal: "Approve investigation of flagged items",
+          nextInteractionGoal:
+            "Determine audit standards and evidence requirements for flagged items",
           progress: {
             steps: [
               {
@@ -389,35 +431,44 @@ export const phase2Mocks = {
                 status: "pending",
               },
             ],
-            flaggedItems: [
+          },
+          uiComponent: "threshold_violation_report",
+          uiComponentData: {
+            summary:
+              "Risk assessment identified 1 item exceeding the materiality threshold of £1,269.83.",
+            thresholdAmount: 1269.8322,
+            threshold: 0.21,
+            thresholdRationale:
+              "Management fees are particularly sensitive to leaseholders who focus on this component as representing the managing agent's margin. Per RICS Code best practice, management fees should not exceed 15% of total charges, making smaller variations significant to user decisions.",
+            violations: [
               {
+                category: "Management",
                 name: "Wages incl. N.I",
-                status: "awaiting_listing",
-                requiredEvidence: [],
-                testResult: null,
+                amount: 1310.18,
               },
             ],
-          },
-          uiComponent: {
-            type: "threshold_violation_report",
-            data: {
-              threshold: 1269.8322,
-              violations: [
-                {
-                  name: "Wages incl. N.I",
-                  amount: 1310.18,
-                  category: "Management",
-                  severity: "high",
-                },
-              ],
-              summary:
-                "One item exceeds the materiality threshold and requires detailed testing.",
-            },
+            detailedListings: [
+              {
+                listingName:
+                  "Comprehensive Payroll and Site Allocation Schedule",
+                description:
+                  "A consolidated schedule of all personnel costs charged to the service charge account, detailing individual employee components, statutory contributions (NI and Pension), and the specific methodology and percentage used to allocate these costs to the property.",
+                flaggedItemName: "Wages incl. N.I",
+                flaggedItemCategory: "Management",
+                rationale:
+                  "Personnel costs are high-risk due to complex statutory calculations and the subjectivity of site-specific allocations. A single comprehensive schedule allows the auditor to simultaneously verify the mathematical accuracy of the NI/Wage calculation and the validity of the cost-sharing ratio applied to the service charge fund.",
+                timeframe: "2023-01-01 to 2023-12-31",
+                exampleFormat:
+                  "EmployeeID | Period | Basic Pay | Employer NI | Pension | Total Gross | Site Allocation % | Amount Charged to SC",
+              },
+            ],
+            productionScalingNote:
+              "In a production deployment, each flagged item would trigger multiple granular listings. For staffing, this includes separating raw payroll data from allocation workpapers and statutory filings.",
           },
         },
-        datetime: "2026-01-25T22:56:34.960Z",
+        datetime: "2026-02-01T14:37:16.924Z",
         interactionId:
-          "v1_ChdTWjkyYWZ5dkw1V1R4TjhQemVqRXVRcxIXb1o5MmFiemtINWpZdmRJUG9iQ0V5QW8",
+          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXSG1WX2FkVEpIUGpya2RVUDNaaTYwUVk",
       },
     ],
   },
