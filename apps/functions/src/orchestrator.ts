@@ -81,7 +81,7 @@ export const orchestrate = async function* ({
         type: "function",
         name: "PlanningAgent",
         description:
-          "Check items against thresholds, calcuated according to ICAEW audit standards, and determine if `testsNeeded`",
+          "Check items against thresholds, calculated according to ICAEW audit standards, and determine if `testsNeeded`",
         parameters: z.toJSONSchema(PlanningAgentDtoSchema),
       },
       {
@@ -161,24 +161,6 @@ export const orchestrate = async function* ({
       }
 
       if (output.name === "DocumentAgent") {
-        // const docAgentInput = output.arguments as unknown as z.infer<
-        //   typeof DocumentAgentDtoSchema
-        // >;
-
-        // agentResult = {
-        //   items: docAgentInput.items.map((item) => ({
-        //     documentType: item.documentType,
-        //     item: item.item,
-        //     requestDocumentContent:
-        //       'Based on the provided document data, the item "' +
-        //       item.item +
-        //       '" falls within the timeframe from ' +
-        //       item.timeframe.startDate +
-        //       " to " +
-        //       item.timeframe.endDate +
-        //       ". Key insights include [INSIGHT_PLACEHOLDER].",
-        //   })),
-        // };
         agentResult = await executeLegalDocumentAgent(
           output.arguments as z.infer<typeof DocumentAgentDtoSchema>,
         );

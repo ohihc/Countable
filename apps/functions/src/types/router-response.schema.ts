@@ -1,6 +1,8 @@
 import { messaging } from "firebase-admin";
 import { file, z } from "zod";
 import { PlanningAgentOutputSchema } from "./planning-agent.schema";
+import { DocumentParserOutputSchema } from "./document-parser.schema";
+import { StandardsAgentOutputSchema } from "./standards-agent.schema";
 
 // Button types for UI rendering
 const ButtonTypeSchema = z.enum([
@@ -147,20 +149,27 @@ export const StandardsAgentDtoSchema = z.object({
   totalAmount: z.number().describe("Total amount of the service charge"),
   currency: z.string().describe("Currency of the amounts"),
   materiality: z.number().describe("Materiality threshold amount"),
-  flaggedItems: z
-    .array(
-      z.object({
-        name: z.string().describe("Name of the flagged item"),
-        description: z.string().describe("Description of the flagged item"),
-        amount: z.number().describe("Amount for the flagged item"),
-        category: z.string().describe("Category assigned to the flagged item"),
-        flagReason: z.string().describe("Reason why the item was flagged"),
-      }),
-    )
-    .describe("Array of flagged items based on standards compliance"),
+  materialityThresholdPercentage: z
+    .number()
+    .describe("Materiality threshold as a percentage"),
+  uploadedListing: DocumentParserOutputSchema.describe(
+    "Parsed detailed listing document uploaded by user",
+  ),
+  flaggedItem: z
+    .object({
+      name: z.string().describe("Name of the flagged item"),
+      description: z.string().describe("Description of the flagged item"),
+      amount: z.number().describe("Amount for the flagged item"),
+      category: z.string().describe("Category assigned to the flagged item"),
+      flagReason: z.string().describe("Reason why the item was flagged"),
+    })
+    .describe("Single flagged item to analyze against the uploaded listing"),
 });
 
 export const DocumentAgentDtoSchema = z.object({
+  requestType: z
+    .enum(["detailed_listing", "audit_evidence"])
+    .describe("Type of document request"),
   items: z
     .array(
       z.object({
@@ -185,9 +194,12 @@ export const DocumentAgentDtoSchema = z.object({
         .number()
         .describe("Overall materiality threshold"),
     })
-    .describe("Service charge details"),
-  detailedListingMetadata: PlanningAgentOutputSchema.optional().describe(
-    "Detailed listing metadata associated with the items",
+    .describe("Service charge details, always provided"),
+  detailedListingMetadata: PlanningAgentOutputSchema.describe(
+    "Detailed listing metadata associated with the items, only for detailed listing items, for audit evidence items this can be an empty object",
+  ),
+  auditEvidenceDetailsMetadata: StandardsAgentOutputSchema.describe(
+    "Audit evidence details associated with the items, only for audit evidence items, for detailed listing items this can be an empty object",
   ),
 });
 
@@ -198,19 +210,36 @@ export const TestingAgentDtoSchema = z.object({
     category: z.string().describe("Category of the flagged item"),
     year: z.number().describe("Year of the flagged item"),
   }),
-  detailedListingItem: z
-    .object({
-      name: z.string().describe("Name of the detailed listing item"),
-      amount: z.number().describe("Amount of the detailed listing item"),
-      category: z.string().describe("Category of the detailed listing item"),
-      year: z.number().describe("Year of the detailed listing item"),
-      notes: z
-        .string()
-        .describe("Additional notes about the detailed listing item"),
-    })
-    .describe("Detailed listing item to use as audit evidence"),
-  auditEvidenceDocument: DocumentAgentDtoSchema.describe(
-    "Document data to use as audit evidence",
+  uploadedEvidence: z.array(
+    z.object({
+      evidenceType: z.enum([
+        "employment_contracts",
+        "payroll_records",
+        "bank_statements",
+        "hmrc_records",
+        "insurance_policy",
+        "maintenance_contract",
+        // ... other types
+      ]),
+      lineItems: z.array(
+        z.object({
+          name: z.string(),
+          amount: z.number(),
+          category: z.string(),
+          year: z.number(),
+          notes: z.string(),
+        }),
+      ),
+      uploadedAt: z.string(),
+      documentMetadata: z.object({
+        filename: z.string(),
+        fileType: z.string(),
+        itemCount: z.number(),
+      }),
+    }),
+  ).describe("Array of all uploaded evidence documents, user will upload multiple times, each time adding to this array"),
+  standardAgentOutput: StandardsAgentOutputSchema.describe(
+    "Output from the Standards Agent for context",
   ),
 });
 
@@ -345,7 +374,9 @@ export const UIRouterResponseSchema = z.object({
       "none",
     ])
     .describe("Type of UI component to render"),
-  uiComponentData: z.record(z.string(), z.any()).describe("Data for the UI component"),
+  uiComponentData: z
+    .record(z.string(), z.any())
+    .describe("Data for the UI component"),
 });
 
 export type RouterResponse = z.infer<typeof RouterResponseSchema>;

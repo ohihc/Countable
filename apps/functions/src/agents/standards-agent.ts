@@ -5,44 +5,6 @@ import { StandardsAgentDtoSchema } from "../types/router-response.schema";
 import { getConfig } from "../config/environment";
 import { StandardsAgentOutputSchema } from "../types/standards-agent.schema";
 
-export function buildStandardsAgentUserPrompt(
-  input: z.infer<typeof StandardsAgentDtoSchema>,
-): string {
-  return `
-<context>
-Total Service Charge: £${input.totalAmount.toLocaleString()}
-Materiality Threshold: £${input.materiality.toLocaleString()}
-</context>
-  
-<task>
-Analyze the following ${input.flaggedItems.length} flagged service charge item(s) and determine the required audit evidence for each, following ISA (UK) 500 principles and the category-specific requirements in your instructions.
-
-For each item:
-1. Assess risk level based on amount, overage, and flag reason
-2. Determine all required audit evidence (primary and corroborating)
-3. Specify minimum evidence threshold and escalation triggers
-4. Compile document request list
-</task>
-
-<flagged_items>
-${input.flaggedItems
-  .map(
-    (item, index) => `
-Item ${index + 1}:
-- Name: ${item.name}
-- Description: ${item.description}
-- Amount: £${item.amount.toLocaleString()}
-- Category: ${item.category}
-- Flag Reason: ${item.flagReason}
-`,
-  )
-  .join("\n---\n")}
-</flagged_items>
-
-Provide your analysis as structured JSON matching the output_format specification.
-`;
-}
-
 export const executeStandardsAgent = async (
   input: z.infer<typeof StandardsAgentDtoSchema>,
 ) => {
@@ -51,12 +13,42 @@ export const executeStandardsAgent = async (
     apiKey: config.geminiApiKey,
   });
 
+  const userPrompt = `
+<context>
+Overall Materiality Threshold: ${input.materialityThresholdPercentage}
+Materiality: ${input.materiality}
+
+Flagged Item Details:
+- Name: ${input.flaggedItem.name}
+- Amount: £${input.flaggedItem.amount}
+- Category: ${input.flaggedItem.category}
+
+Uploaded Detailed Listing:
+${JSON.stringify(input.uploadedListing, null, 2)}
+</context>
+
+<task>
+Analyze the detailed listing above and:
+
+1. Determine appropriate sample size using ISA 530 principles
+2. Select specific samples (include item IDs/names from the listing)
+3. For each sampled item, specify exact audit evidence requirements per ISA 500
+4. Identify calculations to verify (e.g., NI = 13.8% of gross salary)
+5. Flag any red flags or compliance issues to check
+6. Generate consolidated document request list
+</task>
+
+<final_instruction>
+Be specific about which items from the listing are selected for testing and exactly what documents/evidence are needed for each sample. Apply risk-based sampling - higher risk items require larger sample sizes and more corroborating evidence.
+</final_instruction>
+`;
+
   const response = await ai.models.generateContent({
     model: "gemini-3-flash-preview",
-    contents: buildStandardsAgentUserPrompt(input),
+    contents: userPrompt,
     config: {
       systemInstruction: fs.readFileSync(
-        "src/agents/prompts/standard-agent.md",
+        "src/agents/prompts/standards-agent.md",
         "utf-8",
       ),
       thinkingConfig: {
