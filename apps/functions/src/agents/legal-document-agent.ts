@@ -110,7 +110,7 @@ The tone must be firm but not aggressive, citing Section 22 statutory rights wit
         "utf-8",
       ),
       thinkingConfig: {
-        thinkingLevel: ThinkingLevel.MEDIUM,
+        thinkingLevel: ThinkingLevel.LOW,
         // DO NOT set temperature - keep default 1.0 for Gemini 3
       },
       // Structured output enforcement

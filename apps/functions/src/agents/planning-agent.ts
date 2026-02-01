@@ -3,7 +3,10 @@ import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import fs from "node:fs";
 import { PlanningAgentDtoSchema } from "../types/router-response.schema";
 import { getConfig } from "../config/environment";
-import { PlanningAgentOutputSchema } from "../types/planning-agent.schema";
+import {
+  ExtendedPlanningAgentOutputType,
+  PlanningAgentOutputSchema,
+} from "../types/planning-agent.schema";
 
 export const plan = async (input: z.infer<typeof PlanningAgentDtoSchema>) => {
   /**
@@ -41,16 +44,35 @@ Overall Materiality Threshold: ${threshold}
 
 Flagged Items (exceeded materiality threshold):
 ${JSON.stringify(flaggedItems, null, 2)}
+
+Demo Mode: Active (Hackathon Demonstration)
+Requirement: Generate ONE comprehensive listing per flagged item
 </context>
 
 <task>
-Determine the detailed listings/schedules required for each flagged item above.
+Determine the detailed listing or schedule required for each flagged item above.
 
-For each flagged item, identify what granular breakdowns the managing agent must provide to enable audit testing.
+For each flagged item, identify what single comprehensive breakdown the managing agent must provide to enable audit testing.
+
+IMPORTANT: Generate exactly ONE consolidated listing per flagged item that incorporates all necessary data elements for testing. Do not create multiple separate listings.
 </task>
+
+<demo_rationale>
+For hackathon clarity, we are generating ONE comprehensive listing per flagged item rather than multiple specialized listings. This approach:
+- Creates a focused, understandable demo for judges
+- Maintains audit rigor by including all necessary data elements
+- Simplifies the document request workflow
+- Demonstrates the system's capability without overwhelming complexity
+
+In the productionScalingNote field, explain how production deployment would split this into multiple specialized listings for enhanced audit granularity.
+</demo_rationale>
 
 <final_instruction>
 Remember to map each required column to its specific ISA 315 audit assertion and cite relevant RICS Code sections where applicable.
+
+Generate exactly ONE listing per flagged item. Ensure each listing is comprehensive enough to enable all necessary substantive tests.
+
+In the productionScalingNote, describe how production would enhance this with multiple specialized listings (e.g., separate schedules for payroll transactions, allocation methodology, contractor analysis, etc.).
 </final_instruction>
 `;
 
@@ -92,8 +114,6 @@ Remember to map each required column to its specific ISA 315 audit assertion and
 managing agent's margin. Per RICS Code best practice, management 
 fees should not exceed 15% of total charges, making smaller 
 variations significant to user decisions.`,
-    productionScalingNote:
-      "This demo uses a simplified single-category focus to clearly showcase the detailed listing identification and evidence determination workflow. Production deployment implements full ISA (UK) 320 materiality framework with multi-category flagging based on risk-based thresholds.",
     ...result,
-  };
+  } as ExtendedPlanningAgentOutputType;
 };

@@ -85,12 +85,17 @@ Analyze `PlanningFunction` results to get the list of flagged items.
 
   **Condition**: `MarketResearch` has NOT been called.
   **Action**: Call `MarketResearch`.
+  **Argument Construction**:
+  - `isPerUnitShare`:
+    - Set to `true` if the item amount originates from the initial Statement of Account / Budget (which represents a single leaseholder's share).
+    - Set to `false` if the item amount originates from a "Detailed Listing" or invoice (which represents the full estate cost).
+  - Use context history to determine the source of each item.
 
 ### 9. Learning & Finalization Phase
 
 **Trigger**: `MarketResearch` has completed.
-**Condition**: `LearningAgent` has NOT been called.
-**Action**: Call `LearningAgent`.
+**Condition**: `ReportAgent` has NOT been called.
+**Action**: Call `ReportAgent`.
 
 <!-- </workflow> -->
 

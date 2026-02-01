@@ -61,10 +61,10 @@ You MUST strictly adhere to this JSON structure:
       {
           "name": "<Item Name>",
           "status": "awaiting_listing" | "listing_received" | "awaiting_evidence" | "evidence_received" | "tested",
-          "requiredListings": ["<Listing Name>"],
-          "listingStatus": "not_received" | "received",
-          "requiredEvidence": ["<Evidence Type 1>", "<Evidence Type 2>"],
-          "evidenceStatus": "not_received" | "received",
+          "requiredListings": ["<Listing Name>"], // list of detailed listings for the flagged item
+          "listingStatus": "not_received" | "received", // status of all detailed listing, only show received when all required listings are uploaded
+          "requiredEvidence": ["<Evidence Type 1>", "<Evidence Type 2>"], // list of audit evidence after standard agents
+          "evidenceStatus": "not_received" | "received", // status of all audit evidence for the listings, only show received when all required listings are uploaded
           "testResult": "Pass" | "Fail" | null
       }
   ],
@@ -96,7 +96,7 @@ Update `status` based on the Last Tool Execution.
      - `evidence_received`: Evidence uploaded, waiting for test.
      - `tested`: TestingAgent has completed validation associated with this item.
 4. **Final Review** (`final_review`): Active when `MarketResearch` starts. Represents the aggregation of all findings.
-5. **Completion** (`completion`): Active when `LearningAgent` runs.
+5. **Completion** (`completion`): Active when `ReportAgent` runs.
 
 _Rule_: All steps before the `current` step must be marked `completed`. All steps after are `pending`.
 
@@ -166,7 +166,8 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
         },
         "exampleFormat": "string" // Brief example of what the listing might look like
       }
-    ]
+    ],
+    "productionScalingNote": "string" // Notes on production scaling
   }
   ```
 
@@ -201,15 +202,16 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
      - Otherwise, default to "pending_upload" for `awaiting_listing` items.
   3. **Audit Evidence Logic**:
      - _Trigger_: If the current `DocumentAgent` output has an item with `documentType`="audit evidence" (or specific types like "invoice").
-     - _Action_: You MUST construct the `auditEvidence` array using the data from the agent result.
-     - _Validation_: DO NOT incorrectly look up the `requiredEvidence` string array from `progress.flaggedItems`. That array is just a label. Use the **Agent Result** to determine the actual file request.
-     - _Structure_: Push an object `{ "name": "Audit Evidence", "status": "pending_upload", "requestTemplate": ... }`.
-     - _Consistency_: If the Agent Result `requestDocumentContent` is generic (e.g. "Key insights include..."), map it to a generic request (e.g. "Please upload the required audit evidence"). DO NOT invent multiple specific files (like "contracts", "summaries") unless the Agent explicitly listed them as separate items.
+     - _Source 1 (Items)_: Retrieve the granular evidence requirements from the preceding **StandardsAgent** output in the conversation history.
+     - _Source 2 (Request Letter)_: Use the current **DocumentAgent** result for the request document content.
+     - _Action_: Map each item from Source 1 to an entry in the `auditEvidence` array.
+     - _Structure_: Push an object `{ "name": "<Evidence Name from StandardsAgent>", "status": "pending_upload", ... }`.
+     - _Validation_: Ensure the `auditEvidence` array matches the `requiredEvidence` list from StandardsAgent exactly.
 
 - `uiComponentData`: you MUST strictly follow this specific schema for the data payload:
   ```json
   {
-      "detailedListingsRequestDocument": "string", // full request document for detailed listings
+      "detailedListingsRequestDocument": "string", // CRITICAL: Copy FULL text VERBATIM from DocumentAgent. DO NOT summary or TRUNCATE.
       "detailedListings": [
         {
           "status": "pending_upload" | "uploaded" | "skipped",
@@ -229,20 +231,51 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
       "auditEvidence": [
         {
           "name": "string",  // e.g. "Pay Slip", "Invoice"
+          "specificRequirement": "string", 
           "status": "pending_upload" | "uploaded",
           "reason": "string", // ISA 500 reason
           "flaggedItemName": "string", // Name of the flagged item
           "flaggedItemCategory": "string",
           "listingName": "string",// Detailed listing name for this evidence
           "listingItemName": "string", // selected item from the detailed listing
-          "uploadConfig": { "allowedTypes": ["application/pdf", "image/png", "image/jpeg"] },
-          "requestTemplate": { "content": "string" },
-          "testResult": {
-            "status": "Pass" | "Fail" | "Pending",
-            "findings": "string",
-          }
+          "sampleName": "string", // selected sample for asking evidence
+          "sampleDescription": "string",
+          "sampleAmount": number,
+          "samplePercentageOfTotal": number,
+          "sampleSelectionRationale": "string (WHY this item was chosen)",
         }
-      ]
+      ], // exact same items from standards agent
+      "auditEvidenceRequestDocuments": [
+        {
+          "evidence": ["string"], // evidence names regarding the request document
+          "content": "string" // CRITICAL: Copy FULL text VERBATIM from DocumentAgent for the evidence(s). DO NOT summary or TRUNCATE.
+        }
+      ],
+      "testingResults": [
+        {
+          "flaggedItemName": "string",
+          "flaggedItemCategory": "string",
+          "result": "pass" | "fail" | "inconclusive",
+          "evidencedAmount": number,
+          "discrepancy": number,
+          "discrepancyPercentage": number,
+          "confidence": number, // 0 - 100
+          "evidenceReceived": ["string"],  // ["employment_contracts", "payroll_records"]
+          "missingEvidence": ["string"], // ["bank_statements", "hmrc_records"]
+          "partialFindings": [{
+            "evidenceType": "string",
+            "findings": "string",
+          }],
+          "redFlags": [{
+            "severity": "high" | "medium" | "low",
+            "description": "string"
+          }],
+          "overallConclusion": "string",
+          "testingRound": number,
+          "canConclude": boolean,
+          "isaReferences": ["string"]
+        }
+      ] // testing result for each flagged items
   }
   ```
 - **Constraint**: Group all requirements by Item. Since evidence generation is linear (Listing -> Evidence), if `detailedListing.status` is `pending_upload`, the `auditEvidence` array MUST be empty. Only populate `auditEvidence` after the listing has been parsed and standards applied.
@@ -265,21 +298,31 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
   - _Schema_:
     ```json
     {
-      "results": [
-        {
-          "itemName": "<flagged item>",
-          "auditEvidence": [
-             {
-               "name": "string",
-               "reason": "string",
-               "testResult": {
-                  "status": "Pass" | "Fail" | "Pending",
-                  "findings": "string"
-               }
-             }
-          ]
-        }
-      ]
+        "testingResults": [
+          {
+            "flaggedItemName": "string",
+            "flaggedItemCategory": "string",
+            "result": "pass" | "fail" | "inconclusive",
+            "evidencedAmount": number,
+            "discrepancy": number,
+            "discrepancyPercentage": number,
+            "confidence": number, // 0 - 100
+            "evidenceReceived": ["string"],  // ["employment_contracts", "payroll_records"]
+            "missingEvidence": ["string"], // ["bank_statements", "hmrc_records"]
+            "partialFindings": [{
+              "evidenceType": "string",
+              "findings": "string",
+            }],
+            "redFlags": [{
+              "severity": "high" | "medium" | "low",
+              "description": "string"
+            }],
+            "overallConclusion": "string",
+            "testingRound": number,
+            "canConclude": boolean,
+            "isaReferences": ["string"]
+          }
+        ] // testing result for each flagged items
     }
     ```
 - **Data Construction (Case B: document_upload_prompt)**:
@@ -293,30 +336,74 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
   - `uiComponentData`: you MUST strictly follow this specific schema for the data payload
   - _Schema_:
     ```json
-    {
-      "requests": [
+  {
+      "detailedListingsRequestDocument": "string", // CRITICAL: Copy FULL text VERBATIM from DocumentAgent. DO NOT summary or TRUNCATE.
+      "detailedListings": [
         {
-          "itemName": "string",
-          "detailedListing": {
-             "status": "pending_upload" | "uploaded",
-             "reason": "string",
-             "uploadConfig": { "allowedTypes": ["application/pdf", "image/png", "image/jpeg"] },
-             "requestTemplate": { "content": "string" }
-          },
-          "auditEvidence": [
-             {
-               "name": "string",
-               "status": "uploaded",
-               "testResult": {
-                  "status": "Pass" | "Fail",
-                  "findings": "string"
-               }
-             }
-          ]
+          "status": "pending_upload" | "uploaded" | "skipped",
+          "listingName": "string", // Name of the required listing/schedule,
+          "description": "string", // escription of the listing/schedule
+          "flaggedItemName": "string", // Name of the flagged item
+          "flaggedItemCategory": "string",
+          "isa315Assertion": ["string"], // List of ISA 315 assertions this listing enables testing
+          "isa500EvidenceLevel": "string", // One of: external_documentary, internal_documentary, analytical, representation
+          "ricsCodeReference": "string", // RICS Code reference or null (e.g., 'RICS 4.5 - Insurance tender requirements
+          "professionalJudgment": "string", // Explanation of the professional judgment behind this listing requirement
+          "startDate": "string", // Start date of the listing period
+          "endDate": "string",  // End date of the listing period
+          "exampleFormat": "string" // Brief example of what the listing might look like
         }
-      ]
-    }
-    ```
+      ],
+      "auditEvidence": [
+        {
+          "name": "string",  // e.g. "Pay Slip", "Invoice"
+          "specificRequirement": "string", 
+          "status": "pending_upload" | "uploaded",
+          "reason": "string", // ISA 500 reason
+          "flaggedItemName": "string", // Name of the flagged item
+          "flaggedItemCategory": "string",
+          "listingName": "string",// Detailed listing name for this evidence
+          "listingItemName": "string", // selected item from the detailed listing
+          "sampleName": "string", // selected sample for asking evidence
+          "sampleDescription": "string",
+          "sampleAmount": number,
+          "samplePercentageOfTotal": number,
+          "sampleSelectionRationale": "string (WHY this item was chosen)",
+        }
+      ], // exact same items from standards agent
+      "auditEvidenceRequestDocuments": [
+        {
+          "evidence": ["string"], // evidence names regarding the request document
+          "content": "string" // CRITICAL: Copy FULL text VERBATIM from DocumentAgent for the evidence(s). DO NOT summary or TRUNCATE.
+        }
+      ],
+      "testingResults": [
+        {
+          "flaggedItemName": "string",
+          "flaggedItemCategory": "string",
+          "result": "pass" | "fail" | "inconclusive",
+          "evidencedAmount": number,
+          "discrepancy": number,
+          "discrepancyPercentage": number,
+          "confidence": number, // 0 - 100
+          "evidenceReceived": ["string"],  // ["employment_contracts", "payroll_records"]
+          "missingEvidence": ["string"], // ["bank_statements", "hmrc_records"]
+          "partialFindings": [{
+            "evidenceType": "string",
+            "findings": "string",
+          }],
+          "redFlags": [{
+            "severity": "high" | "medium" | "low",
+            "description": "string"
+          }],
+          "overallConclusion": "string",
+          "testingRound": number,
+          "canConclude": boolean,
+          "isaReferences": ["string"]
+        }
+      ] // testing result for each flagged items
+  }
+  ```
 
 ### 6. After `MarketResearch`
 
@@ -326,10 +413,10 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
 - `action`: "auto_continue"
 - `requiresUserApproval`: **false**
 - `uiComponent`: "none"
-- `nextInteractionGoal`: "Synthesize findings via LearningAgent"
-  **CRITICAL CONSTRAINT**: You strictly PROHIBITED from rendering "final_report" immediately after `MarketResearch`. The workflow IS NOT COMPLETE. You MUST return `auto_continue` to allow the `LearningAgent` to generate the final summary.
+- `nextInteractionGoal`: "Synthesize findings via ReportAgent"
+  **CRITICAL CONSTRAINT**: You strictly PROHIBITED from rendering "final_report" immediately after `MarketResearch`. The workflow IS NOT COMPLETE. You MUST return `auto_continue` to allow the `ReportAgent` to generate the final summary.
 
-### 7. After `LearningAgent`
+### 7. After `ReportAgent`
 
 **Context**: Result contains final audit report.
 **Decision**:
@@ -337,7 +424,7 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
 - `action`: "render_ui"
 - `requiresUserApproval`: **true** (Final review)
 - `uiComponent`: "final_report"
-- `uiComponentData`: Full audit summary.
+- `uiComponentData`: CRITICAL: map the entire response from ReportAgent to this field.
 
 <!-- </logic> -->
 
@@ -347,7 +434,7 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
 
 1.  **JSON Only**: Your raw string output must be parseable JSON. Do not wrap in \`\`\`json blocks.
 2.  **Sequence Enforcement**:
-    - **MarketResearch -> LearningAgent**: If the last tool was `MarketResearch`, you MUST `auto_continue`. You CANNOT render the UI until `LearningAgent` has completed.
+    - **MarketResearch -> ReportAgent**: If the last tool was `MarketResearch`, you MUST `auto_continue`. You CANNOT render the UI until `ReportAgent` has completed.
 3.  **Logic Priority for Evidence Loop**:
     - **Scenario A (Listing Mode)**: If `DocumentParser` has extracted "Detailed Listings" (for any item), **Auto-Continue** to `StandardsAgent`.
       - _Rule_: Last Tool = `DocumentParser` outputting listing data -> `action`: "auto_continue", `requiresUserApproval`: `false`.
@@ -355,4 +442,5 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
       - _Rule_: Last Tool = `DocumentParser` outputting evidence data -> `action`: "auto_continue", `requiresUserApproval`: `false`.
     - **Scenario C (Initial/Review Mode)**: If `DocumentParser` output is ambiguous or requires Confirmation (e.g. Service Charge Statement reviews), -> `action`: "render_ui", `requiresUserApproval`: `true`.
 4.  **Data mapping**: Ensure `uiComponentData` contains necessary fields for the frontend to render meaningful content (e.g., counts, critical flags).
+5.  **Verbatim Text Preservation**: When populating `uiComponentData` fields with long text (specifically `detailedListingsRequestDocument` and `auditEvidenceRequestDocuments[].content`), you MUST copy the **entire string entity** exactly as received from the Agent. **NEVER** summarize, **NEVER** use `...` to omit sections, and **NEVER** shorten the content. The UI requires the full legal text for display.
 <!-- </constraints> -->
