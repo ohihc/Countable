@@ -14,6 +14,11 @@ import Step from "@mui/material/Step";
 import StepLabel from "@mui/material/StepLabel";
 import StepContent from "@mui/material/StepContent";
 import RadioButtonUncheckedTwoToneIcon from "@mui/icons-material/RadioButtonUncheckedTwoTone";
+import CheckCircleTwoToneIcon from "@mui/icons-material/CheckCircleTwoTone";
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
+import LightbulbTwoToneIcon from "@mui/icons-material/LightbulbTwoTone";
+import FlagIcon from "@mui/icons-material/Flag";
 import { styled } from "@mui/material/styles";
 
 import type { AgentControlProps } from ".";
@@ -47,27 +52,67 @@ export const SupportingDocuments = ({
     }
   };
 
-  const getDocumentStatus = (requestedDoc: any) => {
-    const hasAuditEvidence =
-      requestedDoc.auditEvidence && requestedDoc.auditEvidence.length > 0;
-    const isPendingUpload = requestedDoc.status == "pending_upload";
+  const getDocumentStatus = (
+    requestedDoc: any,
+    allAuditEvidence: any,
+    allTestingResults: any,
+  ) => {
+    const isListingUploaded = requestedDoc.status === "uploaded";
+    const flaggedItem = requestedDoc.flaggedItemName;
+    const auditEvidence = (allAuditEvidence || []).filter(
+      (evidence: any) => evidence.flaggedItemName === flaggedItem,
+    );
+    const hasAuditEvidence = auditEvidence.length > 0;
+    const isPendingUpload =
+      isListingUploaded &&
+      auditEvidence.filter(
+        (evidence: any) => evidence.status === "pending_upload",
+      ).length > 0;
     const evidenceInProgress = isPendingUpload && hasAuditEvidence;
 
-    return {
+    const testResult =
+      Array.isArray(allTestingResults) &&
+      allTestingResults.find(
+        (result: any) =>
+          result.flaggedItemName === requestedDoc.flaggedItemName,
+      );
+
+    console.log({
+      isListingUploaded,
       hasAuditEvidence,
+      auditEvidence,
       isPendingUpload,
       evidenceInProgress,
+      testResult,
+    });
+
+    return {
+      isListingUploaded,
+      hasAuditEvidence,
+      auditEvidence,
+      isPendingUpload,
+      evidenceInProgress,
+      testResult,
     };
   };
 
   return (
     <Box sx={{ width: "100%", my: 2 }}>
-      {agentUpdate.data.uiComponent.data.requests.map(
+      {agentUpdate.data.uiComponentData.detailedListings.map(
         (requestedDoc: any, idx: number) => {
-          const { hasAuditEvidence, isPendingUpload, evidenceInProgress } =
-            getDocumentStatus(requestedDoc);
+          const {
+            isListingUploaded,
+            auditEvidence,
+            hasAuditEvidence,
+            isPendingUpload,
+            testResult,
+          } = getDocumentStatus(
+            requestedDoc,
+            agentUpdate.data.uiComponentData.auditEvidence,
+            agentUpdate.data.uiComponentData.testingResults,
+          );
           return (
-            <Card key={requestedDoc.itemName} sx={{ mb: 2 }}>
+            <Card key={`${requestedDoc.itemName}-${idx}`} sx={{ mb: 2 }}>
               <CardContent>
                 <Grid container spacing={4}>
                   <Grid size="grow">
@@ -80,29 +125,31 @@ export const SupportingDocuments = ({
                     >
                       Document #{idx + 1}
                     </Typography>
-                    <Typography variant="h5" fontWeight={800} fontSize={18}>
-                      {requestedDoc.itemName}
-                      <Chip
-                        label={
-                          isPendingUpload && !hasAuditEvidence
-                            ? "Pending Upload"
-                            : isPendingUpload && hasAuditEvidence
-                              ? "In Progress"
-                              : "Done"
-                        }
-                        color={
-                          isPendingUpload && !hasAuditEvidence
-                            ? undefined
-                            : isPendingUpload && hasAuditEvidence
-                              ? "secondary"
-                              : "success"
-                        }
-                        sx={{
-                          mx: 2,
-                        }}
-                      />
+                    <Typography
+                      variant="h5"
+                      fontWeight={800}
+                      fontSize={18}
+                      gutterBottom
+                    >
+                      {requestedDoc.listingName}
                     </Typography>
-                    {!hasAuditEvidence && (
+                    <Chip
+                      label={
+                        !isListingUploaded && !hasAuditEvidence
+                          ? "Pending Upload"
+                          : isPendingUpload && hasAuditEvidence
+                            ? "In Progress"
+                            : "Done"
+                      }
+                      color={
+                        !isListingUploaded && !hasAuditEvidence
+                          ? undefined
+                          : isPendingUpload && hasAuditEvidence
+                            ? "warning"
+                            : "success"
+                      }
+                    />
+                    {!isListingUploaded && !hasAuditEvidence && (
                       <>
                         <Divider sx={{ my: 2 }} />
                         <Typography
@@ -111,40 +158,22 @@ export const SupportingDocuments = ({
                           gutterBottom
                         >
                           We have prepared a formal request letter on your
-                          behalf. Please copy the template or{" "}
+                          behalf. Please{" "}
                           <Typography
+                            sx={{ cursor: "pointer", fontSize: "0.875rem" }}
                             variant="button"
                             color="secondary"
-                            sx={{ cursor: "pointer", fontSize: "0.875rem" }}
+                            onClick={() => {
+                              window.open(
+                                `/documents/listing-request/${sessionId}`,
+                                "_blank",
+                              );
+                            }}
                           >
                             download the document
                           </Typography>{" "}
-                          to send to your property management company.
+                          and send to your property management company.
                         </Typography>
-                        <Box sx={{ mt: 2, p: 2, bgcolor: "#f5f5f5" }}>
-                          <Grid container spacing={2}>
-                            <Grid size="grow">
-                              <Typography
-                                variant="caption"
-                                display="block"
-                                style={{
-                                  display: "-webkit-box",
-                                  WebkitLineClamp: 3,
-                                  WebkitBoxOrient: "vertical",
-                                  overflow: "hidden",
-                                  textOverflow: "ellipsis",
-                                }}
-                              >
-                                {requestedDoc.requestTemplate}
-                              </Typography>
-                            </Grid>
-                            <Grid size="auto">
-                              <IconButton size="small">
-                                <CopyAllIcon />
-                              </IconButton>
-                            </Grid>
-                          </Grid>
-                        </Box>
                       </>
                     )}
                   </Grid>
@@ -158,9 +187,7 @@ export const SupportingDocuments = ({
                       component="label"
                       disabled={hasAuditEvidence}
                     >
-                      {hasAuditEvidence
-                        ? `Uploaded`
-                        : `Upload ${requestedDoc.itemName}`}
+                      {hasAuditEvidence ? `Uploaded` : `Upload`}
                       <VisuallyHiddenInput
                         type="file"
                         onChange={(event) =>
@@ -181,77 +208,89 @@ export const SupportingDocuments = ({
                   <Typography
                     variant="h5"
                     fontSize={14}
-                    color="text.secondary"
                     fontWeight={600}
                     gutterBottom
                   >
                     Upload Audit Evidence
                   </Typography>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    gutterBottom
+                  >
+                    We have prepared a formal request letter on your behalf.
+                    Please{" "}
+                    <Typography
+                      sx={{ cursor: "pointer", fontSize: "0.875rem" }}
+                      variant="button"
+                      color="secondary"
+                      onClick={() => {
+                        window.open(
+                          `/documents/evidence-request/${sessionId}`,
+                          "_blank",
+                        );
+                      }}
+                    >
+                      download the document
+                    </Typography>{" "}
+                    and send to your property management company.
+                  </Typography>
                   <Stepper orientation="vertical">
-                    {[...requestedDoc.auditEvidence, "far"].map(
-                      (evidence: any, idx: number) => (
-                        <Step key={evidence} active>
-                          <StepLabel
-                            icon={
+                    {auditEvidence.map((evidence: any, idx: number) => (
+                      <Step key={evidence.name} active>
+                        <StepLabel
+                          icon={
+                            evidence.status === "uploaded" ? (
+                              <CheckCircleTwoToneIcon color="success" />
+                            ) : (
                               <RadioButtonUncheckedTwoToneIcon color="secondary" />
+                            )
+                          }
+                        >
+                          Evidence #{idx + 1}
+                        </StepLabel>
+                        <StepContent>
+                          <Typography
+                            fontWeight={700}
+                            color={
+                              evidence.status === "uploaded"
+                                ? "text.secondary"
+                                : "text.primary"
                             }
                           >
-                            Evidence {idx + 1}
-                          </StepLabel>
-                          <StepContent>
-                            <Typography fontWeight={700}>{evidence}</Typography>
-                            <Box sx={{ my: 1 }}>
+                            {evidence.status === "uploaded" ? (
+                              <s>
+                                {evidence.name} for {evidence.sampleName}
+                              </s>
+                            ) : (
+                              `${evidence.name} for ${evidence.sampleName}`
+                            )}
+                          </Typography>
+                          {evidence.status !== "uploaded" && (
+                            <>
                               <Typography
-                                variant="body2"
                                 color="text.secondary"
-                                gutterBottom
+                                fontSize={14}
+                                sx={{
+                                  p: 1,
+                                  mt: 1,
+                                  mb: 2,
+                                  backgroundColor: "#f5f5f5",
+                                }}
                               >
-                                We have prepared a formal request letter on your
-                                behalf. Please copy the template or{" "}
-                                <Typography
-                                  variant="button"
-                                  color="secondary"
-                                  sx={{
-                                    cursor: "pointer",
-                                    fontSize: "0.875rem",
-                                  }}
-                                >
-                                  download the document
-                                </Typography>{" "}
-                                to send to your property management company.
+                                {evidence.specificRequirement}
                               </Typography>
-                              <Box sx={{ mb: 2, p: 2, bgcolor: "#f5f5f5" }}>
-                                <Grid container spacing={2}>
-                                  <Grid size="grow">
-                                    <Typography
-                                      variant="caption"
-                                      display="block"
-                                      style={{
-                                        display: "-webkit-box",
-                                        WebkitLineClamp: 3,
-                                        WebkitBoxOrient: "vertical",
-                                        overflow: "hidden",
-                                        textOverflow: "ellipsis",
-                                      }}
-                                    >
-                                      {requestedDoc.requestTemplate}
-                                    </Typography>
-                                  </Grid>
-                                  <Grid size="auto">
-                                    <IconButton size="small">
-                                      <CopyAllIcon />
-                                    </IconButton>
-                                  </Grid>
-                                </Grid>
-                              </Box>
                               <Button
                                 variant="contained"
                                 color="secondary"
                                 startIcon={<UploadFileTwoToneIcon />}
                                 role={undefined}
                                 component="label"
+                                disabled={evidence.status === "uploaded"}
                               >
-                                Upload
+                                {evidence.status === "uploaded"
+                                  ? "Uploaded"
+                                  : "Upload"}
                                 <VisuallyHiddenInput
                                   type="file"
                                   onChange={(event) =>
@@ -259,12 +298,69 @@ export const SupportingDocuments = ({
                                   }
                                 />
                               </Button>
-                            </Box>
-                          </StepContent>
-                        </Step>
-                      ),
-                    )}
+                            </>
+                          )}
+                        </StepContent>
+                      </Step>
+                    ))}
                   </Stepper>
+                  {testResult && (
+                    <Alert
+                      variant="outlined"
+                      severity="warning"
+                      icon={<LightbulbTwoToneIcon color="warning" />}
+                      sx={{
+                        borderRadius: 0,
+                        border: 0,
+                        borderLeft: 4,
+                        borderColor: "warning.main",
+                        my: 3,
+                        color: "text.secondary",
+                      }}
+                    >
+                      <AlertTitle color="text.primary" sx={{ mb: 2 }}>
+                        <Box>Preliminary Test Results</Box>
+                        <Chip
+                          label={`Confidence ${testResult.confidence}%`}
+                          size="small"
+                        />
+                      </AlertTitle>
+                      <Typography variant="body2" fontFamily="DM Serif Display">
+                        Partial Findings
+                      </Typography>
+                      <ul>
+                        {testResult.partialFindings.map(
+                          (finding: string, fIdx: number) => (
+                            <li key={fIdx}>
+                              <Typography variant="body2">{finding}</Typography>
+                            </li>
+                          ),
+                        )}
+                      </ul>
+                      <Divider sx={{ my: 2 }} />
+                      <Box display="flex" alignItems="center">
+                        <FlagIcon
+                          color="error"
+                          sx={{ width: 16, display: "inline", mr: 0.5 }}
+                        />
+                        <Typography
+                          variant="body2"
+                          fontFamily="DM Serif Display"
+                        >
+                          Red Flags
+                        </Typography>
+                      </Box>
+                      <ul>
+                        {testResult.redFlags.map(
+                          (finding: string, rfIdx: number) => (
+                            <li key={rfIdx}>
+                              <Typography variant="body2">{finding}</Typography>
+                            </li>
+                          ),
+                        )}
+                      </ul>
+                    </Alert>
+                  )}
                 </CardContent>
               )}
             </Card>

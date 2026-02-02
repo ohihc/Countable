@@ -30,7 +30,7 @@ export const AgentControl = ({
   const [isLoading, setIsLoading] = useState(false);
 
   const Control = () => {
-    switch (agentUpdate.data?.uiComponent?.type || "") {
+    switch (agentUpdate.data?.uiComponent || "") {
       case "parsed_data_review":
         return <DataReview agentUpdate={agentUpdate} sessionId={sessionId} />;
       case "threshold_violation_report":
@@ -63,7 +63,7 @@ export const AgentControl = ({
   };
 
   const title = () => {
-    switch (agentUpdate.data?.uiComponent?.type || "") {
+    switch (agentUpdate.data?.uiComponent || "") {
       case "parsed_data_review":
         return "Review Uploaded Data";
       case "threshold_violation_report":
@@ -98,8 +98,8 @@ export const AgentControl = ({
           >
             "{agentUpdate.data.message}"
           </Typography>
-          {agentUpdate.data?.uiComponent?.type !== "document_upload_prompt" &&
-            agentUpdate.data?.uiComponent?.type !== "final_report" && (
+          {agentUpdate.data?.uiComponent !== "document_upload_prompt" &&
+            agentUpdate.data?.uiComponent !== "final_report" && (
               <>
                 <Divider sx={{ my: 2 }} />
                 <Control />
@@ -120,7 +120,7 @@ export const AgentControl = ({
                 </Button>
               </>
             )}
-          {agentUpdate.data?.uiComponent?.type !== "final_report" && (
+          {agentUpdate.data?.uiComponent !== "final_report" && (
             <Alert
               variant="outlined"
               icon={<AutoAwesomeIcon color="secondary" />}
@@ -134,7 +134,7 @@ export const AgentControl = ({
               }}
             >
               <AlertTitle color="primary">What's Next?</AlertTitle>
-              {agentUpdate.data?.uiComponent?.type === "document_upload_prompt"
+              {agentUpdate.data?.uiComponent === "document_upload_prompt"
                 ? `Our analysis has identified several service charge items that require 
 supporting documentation to complete verification. To proceed with a 
 comprehensive audit, we recommend requesting these documents from your 
@@ -142,7 +142,7 @@ property management company.`
                 : agentUpdate.data.nextInteractionGoal}
             </Alert>
           )}
-          {agentUpdate.data?.uiComponent?.type === "final_report" && (
+          {agentUpdate.data?.uiComponent === "final_report" && (
             <>
               <Divider sx={{ my: 2 }} />
               <Control />
@@ -150,7 +150,7 @@ property management company.`
           )}
         </CardContent>
       </Card>
-      {agentUpdate.data?.uiComponent?.type === "document_upload_prompt" && (
+      {agentUpdate.data?.uiComponent === "document_upload_prompt" && (
         <Control />
       )}
     </Box>

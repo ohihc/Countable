@@ -18,9 +18,8 @@ export const ThresholdViolationReview = ({
         Assessment Summary
       </Typography>
       <Typography variant="body1" gutterBottom fontWeight={600}>
-        {agentUpdate.data.uiComponent.data.summary}
+        {agentUpdate.data.uiComponentData.summary}
       </Typography>
-
       <Typography
         variant="body2"
         fontFamily="DM Serif Display"
@@ -29,9 +28,10 @@ export const ThresholdViolationReview = ({
         Materiality Threshold
       </Typography>
       <Typography variant="body1" gutterBottom fontWeight={600}>
-        £ {agentUpdate.data.uiComponent.data.threshold}
+        £{agentUpdate.data.uiComponentData.thresholdAmount.toFixed(2)} (
+        {agentUpdate.data.uiComponentData.threshold * 100}%)
       </Typography>
-      {agentUpdate.data.uiComponent.data.violations.map((violation: any) => (
+      {agentUpdate.data.uiComponentData.violations.map((violation: any) => (
         <Alert
           severity="warning"
           sx={{ my: 2 }}
@@ -41,7 +41,6 @@ export const ThresholdViolationReview = ({
             {violation.category} - {violation.name}
           </AlertTitle>
           <Typography>Amount: £{violation.amount}</Typography>
-          <Typography>Severity: {violation.severity}</Typography>
         </Alert>
       ))}
     </Box>

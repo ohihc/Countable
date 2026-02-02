@@ -32,10 +32,9 @@ export interface AuditStreamUpdate {
         status: "pending" | "current" | "completed";
       }>;
     };
-    uiComponent: {
-      type: string;
-      data: any;
-    };
+    uiComponent: string;
+    uiComponentData: any;
+
   };
   datetime: Date;
   interactionId: string;

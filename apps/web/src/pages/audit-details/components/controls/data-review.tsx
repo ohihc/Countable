@@ -13,7 +13,7 @@ export const DataReview = ({ agentUpdate }: AgentControlProps) => {
 
   useEffect(() => {
     setLineItems(
-      (agentUpdate.data.uiComponent.data.lineItems || []).reduce(
+      (agentUpdate.data.uiComponentData.lineItems || []).reduce(
         (acc: any, item: any) => {
           if (!acc[item.category]) {
             acc[item.category] = [];
@@ -36,9 +36,9 @@ export const DataReview = ({ agentUpdate }: AgentControlProps) => {
         Document Type
       </Typography>
       <Typography variant="body1" gutterBottom fontWeight={600}>
-        {agentUpdate.data.uiComponent.data.documentType}
+        {agentUpdate.data.uiComponentData.documentType}
       </Typography>
-      {agentUpdate.data.uiComponent.data.totalAmount && (
+      {agentUpdate.data.uiComponentData.totalAmount && (
         <>
           <Typography
             variant="body2"
@@ -48,11 +48,11 @@ export const DataReview = ({ agentUpdate }: AgentControlProps) => {
             Total Amount
           </Typography>
           <Typography variant="body1" gutterBottom>
-            £{agentUpdate.data.uiComponent.data.totalAmount}
+            £{agentUpdate.data.uiComponentData.totalAmount}
           </Typography>
         </>
       )}
-      {agentUpdate.data.uiComponent.data.metadata?.itemCount && (
+      {agentUpdate.data.uiComponentData.metadata?.itemCount && (
         <>
           <Typography
             variant="body2"
@@ -62,7 +62,7 @@ export const DataReview = ({ agentUpdate }: AgentControlProps) => {
             Total Items
           </Typography>
           <Typography gutterBottom>
-            #{agentUpdate.data.uiComponent.data.metadata.itemCount}
+            #{agentUpdate.data.uiComponentData.metadata.itemCount}
           </Typography>
         </>
       )}
