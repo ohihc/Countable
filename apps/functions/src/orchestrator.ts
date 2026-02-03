@@ -13,7 +13,6 @@ import {
   TestingAgentDtoSchema,
   UIRouterResponseSchema,
 } from "./types/router-response.schema";
-import { DocumentParserAgent } from "./agents/document-parser";
 import { DocumentParserOutputSchema } from "./types/document-parser.schema";
 import { plan } from "./agents/planning-agent";
 import { executeStandardsAgent } from "./agents/standards-agent";
@@ -21,6 +20,7 @@ import { executeLegalDocumentAgent } from "./agents/legal-document-agent";
 import { executeTestingAgent } from "./agents/testing-agent";
 import { conductMarketResearch } from "./agents/market-research-agent";
 import { generateFinalReport } from "./agents/report-agent";
+import { getExampleDocumentOutput } from "./agents/document-parser";
 
 type OrchestrateDto = {
   payload?: {
@@ -169,11 +169,9 @@ export const orchestrate = async function* ({
         agentResult = await new Promise(async (resolve) => {
           setTimeout(async () => {
             resolve(
-              DocumentParserAgent.getExampleOutput(
-                output.arguments.fileName as string,
-              ),
+              getExampleDocumentOutput(output.arguments.fileName as string),
             );
-          }, 3000);
+          }, 1500);
         });
       }
 
