@@ -233,7 +233,7 @@ const ReportTemplates = [
 ];
 
 export const FinalReport = ({ agentUpdate }: AgentControlProps) => {
-  const [selectedTab, setSelectedTab] = useState<number>(1);
+  const [selectedTab, setSelectedTab] = useState<number>(0);
 
   const reportData = {
     ...agentUpdate.data.uiComponentData,
