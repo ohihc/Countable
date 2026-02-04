@@ -34,7 +34,8 @@ export interface AuditStreamUpdate {
     };
     uiComponent: string;
     uiComponentData: any;
-
+    arguments?: object;
+    agentResult?: object;
   };
   datetime: Date;
   interactionId: string;

@@ -13,7 +13,6 @@ import Skeleton from "@mui/material/Skeleton";
 import LinearProgress from "@mui/material/LinearProgress";
 import CircularProgress from "@mui/material/CircularProgress";
 import Divider from "@mui/material/Divider";
-
 import { useAuditSession } from "../../hooks/useAuditSession";
 import { useFirebaseFunction } from "../../hooks/useFirebaseFunction";
 import {
@@ -26,6 +25,7 @@ import { AuditSteps } from "./components/audit-steps";
 import { Stack } from "@mui/material";
 import TextType from "../../components/texts/text-type";
 import { AgentControl } from "./components/controls";
+import { AuditLog } from "./components/audit-log";
 
 export const AuditDetailPage = () => {
   const { sessionId } = useParams<{ sessionId: string }>();
@@ -41,11 +41,7 @@ export const AuditDetailPage = () => {
   const [isAuditing, setIsAuditing] = useState(false);
   const [latestMessage, setLatestMessage] = useState<string>("");
 
-  // const latestUpdate =
-  //   (session?.agentUpdates &&
-  //     session.agentUpdates.length > 0 &&
-  //     session.agentUpdates[session.agentUpdates.length - 1]) ||
-  //   null;
+  const [isAuditLogOpen, setIsAuditLogOpen] = useState(false);
 
   const latestUpdateIndex = (session?.agentUpdates || []).findLastIndex(
     (update) => {
@@ -258,9 +254,10 @@ export const AuditDetailPage = () => {
       >
         <AuditStatus auditSession={session} metadata={session.metadata} />
         <Button
-          variant="outlined"
+          variant="contained"
           size="small"
           startIcon={<RadarTwoToneIcon />}
+          onClick={() => setIsAuditLogOpen(true)}
         >
           Audit Log
         </Button>
@@ -327,6 +324,11 @@ export const AuditDetailPage = () => {
           <AuditSteps auditSession={session} />
         </Grid>
       </Grid>
+      <AuditLog
+        sessionId={session.id}
+        open={isAuditLogOpen}
+        onClose={() => setIsAuditLogOpen(false)}
+      />
     </Box>
   );
 };
