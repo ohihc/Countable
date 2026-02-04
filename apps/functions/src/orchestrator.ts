@@ -20,12 +20,19 @@ import { executeLegalDocumentAgent } from "./agents/legal-document-agent";
 import { executeTestingAgent } from "./agents/testing-agent";
 import { conductMarketResearch } from "./agents/market-research-agent";
 import { generateFinalReport } from "./agents/report-agent";
-import { getExampleDocumentOutput } from "./agents/document-parser";
+import {
+  getExampleDocumentOutput,
+  parseDocument,
+} from "./agents/document-parser";
 
 type OrchestrateDto = {
   payload?: {
     interactionId?: string;
-    files?: File[];
+    files?: Array<{
+      content: string; // Base64 encoded
+      mimeType: string;
+      filename: string;
+    }>;
     nextInteractionGoal?: string;
     [key: string]: any;
   };
@@ -64,12 +71,12 @@ export const orchestrate = async function* ({
 
   let userInput = `Please determine the next agent to invoke based on the current workflow state.`;
   if (payload && payload.files && payload.files.length > 0) {
-    userInput = `A new document has been uploaded for processing. Please determine the next agent to invoke based on the current workflow state and the new document provided. File name: ${payload.files[0].name}, file type: ${payload.files[0].type}.`;
+    userInput = `A new document '${payload.files[0].filename}' has been uploaded for processing. ${payload.nextInteractionGoal || ""}`;
+  } else if (payload && payload.nextInteractionGoal) {
+    userInput = `${payload.nextInteractionGoal}`;
   }
 
-  if (payload && payload.nextInteractionGoal) {
-    userInput = `User confirmed to proceed with the following goal: ${payload.nextInteractionGoal}. ${userInput}`;
-  }
+  console.log("orchestrate - userInput:", userInput);
 
   const routerInteraction = await ai.interactions.create({
     model: "gemini-3-flash-preview",
@@ -166,13 +173,14 @@ export const orchestrate = async function* ({
       let agentResult;
 
       if (output.name === "DocumentParser") {
-        agentResult = await new Promise(async (resolve) => {
-          setTimeout(async () => {
-            resolve(
-              getExampleDocumentOutput(output.arguments.fileName as string),
-            );
-          }, 1500);
-        });
+        // agentResult = await new Promise(async (resolve) => {
+        //   setTimeout(async () => {
+        //     resolve(
+        //       getExampleDocumentOutput(output.arguments.fileName as string),
+        //     );
+        //   }, 1500);
+        // });
+        agentResult = await parseDocument({ files: payload?.files || [] });
       }
 
       if (output.name === "PlanningAgent") {

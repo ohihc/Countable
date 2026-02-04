@@ -218,30 +218,64 @@ export const TestingAgentDtoSchema = z.object({
   uploadedEvidence: z
     .array(
       z.object({
-        evidenceType: z.enum([
-          "employment_contracts",
-          "payroll_records",
-          "bank_statements",
-          "hmrc_records",
-          "insurance_policy",
-          "maintenance_contract",
-          // ... other types
-        ]),
+        evidenceType: z
+          .string()
+          .describe(
+            "Primary evidence type label (may be generic, check metadata.evidenceTypes for actual types)",
+          ),
         lineItems: z.array(
           z.object({
             name: z.string(),
             amount: z.number(),
             category: z.string(),
-            year: z.number(),
-            notes: z.string(),
+            year: z.number().optional(),
+            notes: z.string().optional(),
           }),
         ),
         uploadedAt: z.string(),
-        documentMetadata: z.object({
-          filename: z.string(),
-          fileType: z.string(),
-          itemCount: z.number(),
-        }),
+        documentMetadata: z
+          .object({
+            filename: z.string(),
+            fileType: z.string(),
+            itemCount: z.number(),
+          })
+          .optional()
+          .describe("Basic document metadata (legacy field)"),
+        metadata: z
+          .object({
+            itemCount: z.number().optional(),
+            categories: z.array(z.string()).optional(),
+            employeeId: z.string().optional(),
+            employeeName: z.string().optional(),
+            invoiceNumber: z.string().optional(),
+            referenceNumber: z.string().optional(),
+            periodStart: z.string().optional(),
+            periodEnd: z.string().optional(),
+            supplier: z.string().optional(),
+            paymentReference: z.string().optional(),
+            documentComponents: z
+              .array(z.string())
+              .optional()
+              .describe(
+                "List of document components if multiple types in one upload",
+              ),
+            evidenceTypes: z
+              .array(z.string())
+              .optional()
+              .describe(
+                "CRITICAL: List of actual evidence types detected in this document (e.g., ['employment_contract', 'payroll_records', 'employer_ni_calculation'])",
+              ),
+            note: z
+              .string()
+              .optional()
+              .describe(
+                "Additional notes about document structure or contents",
+              ),
+          })
+          .optional()
+          .describe(
+            "Full metadata from DocumentParser including evidenceTypes array",
+          ),
       }),
     )
     .describe(

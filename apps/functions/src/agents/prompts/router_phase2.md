@@ -116,8 +116,41 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
 - `action`: "render_ui"
 - `requiresUserApproval`: **true**
 - `uiComponent`: "parsed_data_review"
-- `uiComponentData`: Map extracted line items to a review table format.
-  _(Exceptions: See Constraint #2 for "Detailed Listings" and "Evidence Loop")_
+- `uiComponentData`: you MUST strictly follow this specific schema for the data payload:
+  ```json
+  {
+    "documentType": "string", // Document type from DocumentParser result
+    "currency": "string", // Currency from DocumentParser result (default: "GBP")
+    "totalAmount": number, // Total amount from DocumentParser result
+    "lineItems": [
+      // CRITICAL: Include ALL line items from DocumentParser output. DO NOT truncate, summarize, or omit any items.
+      {
+        "name": "string", // Item name/description
+        "amount": number, // Item amount
+        "category": "string", // Item category
+        "year": number, // Optional year if present
+        "notes": "string" // Optional notes if present
+      }
+    ],
+    "address": {
+      // Optional address object if present in DocumentParser result
+      "line1": "string",
+      "line2": "string", // Optional
+      "postcode": "string",
+      "country": "string",
+      "countryIso": "string"
+    },
+    "metadata": {
+      // Optional metadata object if present in DocumentParser result
+      "itemCount": number,
+      "categories": ["string"],
+      "processingTime": number
+      // ... any other metadata fields from DocumentParser
+    }
+  }
+  ```
+  **CRITICAL**: You MUST copy the `lineItems` array ENTIRELY from the DocumentParser result. Include EVERY line item without exception, truncation, or summarization.
+  _(Exceptions: See Constraint #3 for "Detailed Listings" and "Evidence Loop")_
 
 ### 2. After `PlanningFunction`
 
@@ -294,6 +327,7 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
 - **Data Construction (Case A: testing_results_review)**:
   - _Condition_: All items are tested.
   - _Logic_: Iterate through ALL flagged items and map to the results schema.
+  - **CRITICAL**: Copy ALL fields from TestingAgent output EXACTLY. DO NOT omit fields like testsPassed, testsFailed, or redFlags.
   - `uiComponentData`: you MUST strictly follow this specific schema for the data payload
   - _Schema_:
     ```json
@@ -309,11 +343,18 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
             "confidence": number, // 0 - 100
             "evidenceReceived": ["string"],  // ["employment_contracts", "payroll_records"]
             "missingEvidence": ["string"], // ["bank_statements", "hmrc_records"]
+            "testsPassed": ["string"], // CRITICAL: Copy directly from TestingAgent output
+            "testsFailed": [{ // CRITICAL: Copy directly from TestingAgent output
+              "testName": "string",
+              "finding": "string",
+              "impact": "string",
+              "isaReference": "string"
+            }],
             "partialFindings": [{
               "evidenceType": "string",
-              "findings": "string",
+              "finding": "string"
             }],
-            "redFlags": [{
+            "redFlags": [{ // CRITICAL: Copy directly from TestingAgent output - DO NOT set to empty array
               "severity": "high" | "medium" | "low",
               "description": "string"
             }],
@@ -388,11 +429,18 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
           "confidence": number, // 0 - 100
           "evidenceReceived": ["string"],  // ["employment_contracts", "payroll_records"]
           "missingEvidence": ["string"], // ["bank_statements", "hmrc_records"]
+          "testsPassed": ["string"], // CRITICAL: Copy directly from TestingAgent output
+          "testsFailed": [{ // CRITICAL: Copy directly from TestingAgent output
+            "testName": "string",
+            "finding": "string",
+            "impact": "string",
+            "isaReference": "string"
+          }],
           "partialFindings": [{
             "evidenceType": "string",
-            "findings": "string",
+            "finding": "string"
           }],
-          "redFlags": [{
+          "redFlags": [{ // CRITICAL: Copy directly from TestingAgent output - DO NOT set to empty array
             "severity": "high" | "medium" | "low",
             "description": "string"
           }],
@@ -436,11 +484,13 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
 2.  **Sequence Enforcement**:
     - **MarketResearch -> ReportAgent**: If the last tool was `MarketResearch`, you MUST `auto_continue`. You CANNOT render the UI until `ReportAgent` has completed.
 3.  **Logic Priority for Evidence Loop**:
-    - **Scenario A (Listing Mode)**: If `DocumentParser` has extracted "Detailed Listings" (for any item), **Auto-Continue** to `StandardsAgent`.
-      - _Rule_: Last Tool = `DocumentParser` outputting listing data -> `action`: "auto_continue", `requiresUserApproval`: `false`.
-    - **Scenario B (Evidence Mode)**: If `DocumentParser` has extracted "Audit Evidence" (e.g. Invoices/Polices), **Auto-Continue** to `TestingAgent`.
-      - _Rule_: Last Tool = `DocumentParser` outputting evidence data -> `action`: "auto_continue", `requiresUserApproval`: `false`.
-    - **Scenario C (Initial/Review Mode)**: If `DocumentParser` output is ambiguous or requires Confirmation (e.g. Service Charge Statement reviews), -> `action`: "render_ui", `requiresUserApproval`: `true`.
+    - **CRITICAL**: Check `metadata.evidenceTypes` array to determine document classification, NOT the `documentType` string
+    - **Scenario A (Listing Mode)**: If `DocumentParser` output contains listing-related data (check for absence of audit evidence types in metadata.evidenceTypes), **Auto-Continue** to `StandardsAgent`.
+      - _Rule_: Last Tool = `DocumentParser` AND `metadata.evidenceTypes` is empty/undefined OR contains only listing-type identifiers -> `action`: "auto_continue", `requiresUserApproval`: `false`.
+    - **Scenario B (Evidence Mode)**: If `DocumentParser` output has `metadata.evidenceTypes` array containing audit evidence types (e.g., ["employment_contract"], ["bank_statement"], ["payroll_records"]), **Auto-Continue** to `TestingAgent`.
+      - _Rule_: Last Tool = `DocumentParser` AND `metadata.evidenceTypes` contains evidence type strings (employment_contract, payroll_records, bank_statement, hmrc_records, insurance_policy, invoice, etc.) -> `action`: "auto_continue", `requiresUserApproval`: `false`, `nextInteractionGoal`: "Perform substantive testing with the uploaded evidence".
+    - **Scenario C (Initial/Review Mode)**: If `DocumentParser` output is for initial service charge statement review (no metadata.evidenceTypes field), -> `action`: "render_ui", `requiresUserApproval`: `true`.
 4.  **Data mapping**: Ensure `uiComponentData` contains necessary fields for the frontend to render meaningful content (e.g., counts, critical flags).
 5.  **Verbatim Text Preservation**: When populating `uiComponentData` fields with long text (specifically `detailedListingsRequestDocument` and `auditEvidenceRequestDocuments[].content`), you MUST copy the **entire string entity** exactly as received from the Agent. **NEVER** summarize, **NEVER** use `...` to omit sections, and **NEVER** shorten the content. The UI requires the full legal text for display.
+6.  **Complete Data Preservation for DocumentParser**: When processing DocumentParser results, you MUST include ALL line items in the `uiComponentData.lineItems` array. **NEVER** truncate, summarize, or omit any line items. The frontend requires the complete dataset to display categorized views and accurate totals. Copy the entire `lineItems` array verbatim from the DocumentParser output.
 <!-- </constraints> -->

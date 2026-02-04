@@ -39,25 +39,22 @@ export const GetStartedPage = () => {
       "application/pdf": [".pdf"],
       "image/*": [".png", ".jpg", ".jpeg"],
     },
-    multiple: true,
+    multiple: false,
   });
 
   const handleCreateSession = async () => {
     if (files.length === 0) return;
 
-    // Step 1: Create empty session
     const newSessionId = await createSession();
     if (newSessionId) {
       setSessionId(newSessionId);
 
-      // Step 2: Save files to IndexedDB for resume capability
       try {
         await saveSessionFiles(newSessionId, files);
       } catch (error) {
         console.error("[Session] Failed to save files:", error);
       }
 
-      // Step 3: Navigate to detail page
       navigate(`/audits/${newSessionId}`);
     }
   };
@@ -110,7 +107,7 @@ export const GetStartedPage = () => {
               </Typography>
               {files.length > 0 && (
                 <Box sx={{ mt: 2 }}>
-                  <Typography variant="body2" color="success.main">
+                  <Typography variant="body2" color="secondary">
                     {files.length} file(s) selected:
                   </Typography>
                   {files.map((file, index) => (
@@ -119,6 +116,7 @@ export const GetStartedPage = () => {
                       variant="caption"
                       display="block"
                       color="text.secondary"
+                      fontFamily="DM Serif Display, serif"
                     >
                       {file.name}
                     </Typography>
@@ -147,8 +145,8 @@ export const GetStartedPage = () => {
               {isLoading
                 ? "Creating Session..."
                 : sessionId
-                ? "Session Created"
-                : "Create Session"}
+                  ? "Session Created"
+                  : "Create Session"}
             </Button>
 
             <Typography variant="body1">

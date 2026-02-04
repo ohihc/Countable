@@ -260,10 +260,10 @@ export const SupportingDocuments = ({
                           >
                             {evidence.status === "uploaded" ? (
                               <s>
-                                {evidence.name} for {evidence.sampleName}
+                                {evidence.name} {`${evidence.sampleName ? `for ${evidence.sampleName}` : ""}`}
                               </s>
                             ) : (
-                              `${evidence.name} for ${evidence.sampleName}`
+                              `${evidence.name} ${evidence.sampleName ? `for ${evidence.sampleName}` : ""}`
                             )}
                           </Typography>
                           {evidence.status !== "uploaded" && (

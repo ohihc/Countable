@@ -150,7 +150,9 @@ export const AuditDetailPage = () => {
       const agentUpdates = [...(session?.agentUpdates || [])];
 
       // Call streaming audit function
-      await callFunctionStream<AuditStreamUpdate>("auditMock", {
+      const functionName =
+        import.meta.env.VITE_MOCK_ENABLED === "true" ? "auditMock" : "audit";
+      await callFunctionStream<AuditStreamUpdate>(functionName, {
         data: {
           sessionId,
           files: filesData,
@@ -166,12 +168,17 @@ export const AuditDetailPage = () => {
           });
           setLatestMessage(update.data.message || "");
         },
-        onComplete: async () => {
+        onComplete: async (response: any) => {
           console.log("[Audit] Streaming completed");
           await updateSession(sessionId, {
             status: SessionStatus.Pending,
           });
           setIsAuditing(false);
+          console.log("[Audit] Final response:", response);
+          localStorage.setItem(
+            [...response.events].pop()?.interactionId || "none",
+            JSON.stringify(response),
+          );
         },
         onError: async (error) => {
           console.error("[Audit] Error:", error);
@@ -294,7 +301,9 @@ export const AuditDetailPage = () => {
                       sx={{
                         transition: "all .3s ease-in-out",
                         opacity:
-                          index === agentUpdateSinceLastInteraction.length - 1 ? 1 : 0.3,
+                          index === agentUpdateSinceLastInteraction.length - 1
+                            ? 1
+                            : 0.3,
                       }}
                     >
                       {agentUpdate.data.message}

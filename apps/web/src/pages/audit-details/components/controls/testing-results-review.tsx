@@ -50,22 +50,6 @@ export const TestingResultsReview = ({ agentUpdate }: AgentControlProps) => {
           Conclusion
         </Typography>
         <Typography>{result.overallConclusion}</Typography>
-        {Array.isArray(result.partialFindings) && (
-          <Box sx={{ my: 2 }}>
-            <Typography
-              variant="h4"
-              fontFamily="DM Serif Display"
-              gutterBottom
-              fontSize={18}
-              fontWeight={400}
-            >
-              Findings
-            </Typography>
-            {result.partialFindings.map((finding: any, idx: number) => (
-              <Typography key={idx}>{finding}</Typography>
-            ))}
-          </Box>
-        )}
         {Array.isArray(result.redFlags) && (
           <Box sx={{ my: 2 }}>
             <Typography
@@ -77,9 +61,53 @@ export const TestingResultsReview = ({ agentUpdate }: AgentControlProps) => {
             >
               Red Flags
             </Typography>
-            {result.redFlags.map((finding: any, idx: number) => (
-              <Typography key={idx}>{finding}</Typography>
+            <ul>
+              {result.redFlags.map((finding: any, idx: number) => (
+                <li key={idx}>
+                  <Typography>{finding}</Typography>
+                </li>
+              ))}
+            </ul>
+          </Box>
+        )}
+        {Array.isArray(result.testsFailed) && (
+          <Box sx={{ my: 2 }}>
+            <Typography
+              variant="h4"
+              fontFamily="DM Serif Display"
+              gutterBottom
+              fontSize={18}
+              fontWeight={400}
+            >
+              Failed Tests
+            </Typography>
+            <ul>
+            {result.testsFailed.map((test: any, idx: number) => (
+              <li key={idx}>
+                <Typography>{test}</Typography>
+              </li>
             ))}
+            </ul>
+          </Box>
+        )}
+        {Array.isArray(result.testsPassed) && (
+          <Box sx={{ my: 2 }}>
+            <Typography
+              variant="h4"
+              fontFamily="DM Serif Display"
+              gutterBottom
+              fontSize={18}
+              fontWeight={400}
+            >
+              Passed Tests
+            </Typography>
+            <ul>
+            {result.testsPassed.map((test: any, idx: number) => (
+              <li key={idx}>
+                <Typography>{test}</Typography>
+              </li>
+            ))}
+            </ul>
           </Box>
         )}
       </Box>

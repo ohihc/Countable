@@ -30,13 +30,9 @@ export const DocumentParserOutputSchema = z.object({
     .default("GBP")
     .describe("The currency used. Default is GBP"),
   documentType: z
-    .enum([
-      "ServiceChargeStatement",
-      "DetailedListing",
-      "AuditEvidence",
-    ])
+    .string()
     .nullable()
-    .describe("Type of document parsed"),
+    .describe("Type of document parsed - be specific about what evidence type it is"),
   address: AddressSchema.optional().describe("Property address if mentioned"),
   metadata: z
     .object({
@@ -84,6 +80,18 @@ export const DocumentParserOutputSchema = z.object({
         .string()
         .optional()
         .describe("Payment reference from bank statements"),
+      documentComponents: z
+        .array(z.string())
+        .optional()
+        .describe("List of document components if multiple types in one upload (e.g., ['Payslips', 'NI Calculation'])"),
+      evidenceTypes: z
+        .array(z.string())
+        .optional()
+        .describe("List of evidence types detected (e.g., ['payroll_records', 'employment_contract'])"),
+      note: z
+        .string()
+        .optional()
+        .describe("Additional notes about the document structure or contents"),
     })
     .optional()
     .describe("Document metadata with standardized fields"),

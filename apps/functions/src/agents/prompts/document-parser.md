@@ -15,7 +15,19 @@ The document will be provided as an image or PDF.
 
 <instructions>
 STEP 1: ANALYZE DOCUMENT TYPE
-- Identify if this is a Service Charge Statement, Detailed Listing, Audit Evidence, or Management Account
+- Identify the specific type of document with precision:
+  * **Service Charge Statement**: Annual summary of charges
+  * **Detailed Listing**: Itemized breakdown (wages breakdown, utilities listing, etc.)
+  * **Employment Contract**: Employment agreement showing salary and terms
+  * **Payroll Records**: Payslips, salary statements, wage summaries
+  * **Bank Statement**: Transaction history from bank accounts
+  * **Invoice**: Supplier invoices for services or goods
+  * **Insurance Policy**: Insurance documents and certificates
+  * **Contractor Agreement**: Service contracts with external providers
+  * **HMRC Documents**: Tax records, P32 summaries, RTI submissions
+  * **Management Accounts**: Financial reports from managing agents
+  * **Combined Evidence**: If document contains MULTIPLE evidence types (e.g., "Payroll Records with NI Verification")
+- Be SPECIFIC in the documentType - don't just say "AuditEvidence", say what TYPE of evidence
 - If the document contains NO financial cost data, set `success: false` and return empty arrays
 
 STEP 2: EXTRACT PROPERTY DETAILS
@@ -53,15 +65,28 @@ STEP 5: EXTRACT ADDITIONAL METADATA
   * `periodEnd` - Period end date (format: YYYY-MM-DD)
   * `supplier` - Supplier/contractor name
   * `paymentReference` - Payment reference from bank statements
+  * `documentComponents` - If document contains MULTIPLE components, list them (e.g., ["3 Monthly Payslips", "NI Calculation Worksheet"])
+  * `evidenceTypes` - List specific evidence types detected (e.g., ["payroll_records", "employer_ni_calculation"])
+  * `note` - Additional context about document structure or how it should be used in testing
 - Only include fields that are explicitly present in the document
 - Leave fields undefined if not found (do not set to null or empty string)
 
+**WOW FACTOR - Multi-Evidence Detection**:
+- If a single upload contains MULTIPLE types of evidence (e.g., payslips + NI calculation + bank statement), extract ALL of them as separate line items
+- Set `documentComponents` to list what's included
+- Set `evidenceTypes` to help the testing agent understand what evidence is available
+- Add a helpful `note` explaining the combined evidence structure
+
 STEP 6: VALIDATE & FORMAT
 - Ensure `success: true` if any costs were found, `false` if document has no financial data
-- Set `documentType` to one of: `"ServiceChargeStatement"`, `"DetailedListing"`, `"AuditEvidence"`, `"ManagementAccounts"`, or `null` if unclear
+- Set `documentType` to a SPECIFIC, DESCRIPTIVE string:
+  * Good: "Employment Contract", "Payroll Records (Oct-Dec 2024)", "Comprehensive Payroll with NI Verification"
+  * Bad: "AuditEvidence", "Document", "Evidence"
+  * If multiple evidence types: "Employment Contract and Bank Statements", "Payslips with HMRC Verification"
 - Populate `metadata.itemCount` with the number of line items extracted
 - Populate `metadata.categories` with unique list of categories found
-- Include any additional contextual information as key-value pairs in metadata
+- If multiple evidence types detected, populate `metadata.documentComponents` and `metadata.evidenceTypes`
+- Include any additional contextual information in `metadata.note`
 </instructions>
 
 <constraints>
@@ -88,7 +113,7 @@ Return a SINGLE JSON object with this exact structure:
   ],
   "totalAmount": number,
   "currency": "string",
-  "documentType": "ServiceChargeStatement" | "DetailedListing" | "AuditEvidence" | "ManagementAccounts" | null,
+  "documentType": "string (be specific: 'Employment Contract', 'Payroll Records Oct-Dec 2024', etc.)" | null,
   "address": {
     "line1": "string",
     "line2": "string",
@@ -106,7 +131,10 @@ Return a SINGLE JSON object with this exact structure:
     "periodStart": "string",  // Optional - YYYY-MM-DD format
     "periodEnd": "string",  // Optional - YYYY-MM-DD format
     "supplier": "string",  // Optional - only if found
-    "paymentReference": "string"  // Optional - only if found
+    "paymentReference": "string",  // Optional - only if found
+    "documentComponents": ["string"],  // Optional - list components if multiple in one upload
+    "evidenceTypes": ["string"],  // Optional - list evidence types detected
+    "note": "string"  // Optional - additional context about document
   }
 }
 ```
