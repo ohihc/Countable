@@ -1,10 +1,16 @@
 import { useParams } from "react-router-dom";
+import { useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Alert from "@mui/material/Alert";
 import AlertTitle from "@mui/material/AlertTitle";
+import Button from "@mui/material/Button";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import CheckIcon from "@mui/icons-material/Check";
+import Snackbar from "@mui/material/Snackbar";
+import SnackbarContent from "@mui/material/SnackbarContent";
 import Markdown from "react-markdown";
 import LightbulbTwoToneIcon from "@mui/icons-material/LightbulbTwoTone";
 import { useAuditSession } from "../../hooks/useAuditSession";
@@ -22,6 +28,51 @@ export const DocumentPreviewPage = () => {
     documentType: DocumentType;
   }>();
   const { session } = useAuditSession(sessionId);
+  const markdownRef = useRef<HTMLDivElement>(null);
+  const [copySuccess, setCopySuccess] = useState(false);
+
+  const addInlineStyles = (html: string): string => {
+    const styledHtml = `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; font-size: 14px; line-height: 1.6; color: #333;">
+        ${html}
+      </div>
+    `;
+    return styledHtml;
+  };
+
+  const handleCopy = async () => {
+    if (!markdownRef.current) return;
+
+    try {
+      const htmlContent = markdownRef.current.innerHTML;
+
+      const styledHtml = addInlineStyles(htmlContent);
+
+      const plainText = markdownRef.current.innerText;
+
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/html": new Blob([styledHtml], { type: "text/html" }),
+          "text/plain": new Blob([plainText], { type: "text/plain" }),
+        }),
+      ]);
+
+      // Show success feedback
+      setCopySuccess(true);
+      setTimeout(() => setCopySuccess(false), 2000);
+    } catch (err) {
+      // Fallback to plain text copy if HTML copy fails
+      try {
+        const plainText = markdownRef.current?.innerText || "";
+        await navigator.clipboard.writeText(plainText);
+        setCopySuccess(true);
+        setTimeout(() => setCopySuccess(false), 2000);
+      } catch (fallbackErr) {
+        console.error("Copy failed:", fallbackErr);
+        alert("Failed to copy to clipboard. Please try again.");
+      }
+    }
+  };
 
   const documentRequestUpdate =
     documentType === DocumentType.ListingRequest
@@ -63,6 +114,16 @@ export const DocumentPreviewPage = () => {
                 ? "Audit Evidence Request Document"
                 : "Unknown Document Type"}
           </Typography>
+          <Button
+            startIcon={copySuccess ? <CheckIcon /> : <ContentCopyIcon />}
+            color="secondary"
+            variant="contained"
+            sx={{ my: 2 }}
+            onClick={handleCopy}
+            disabled={copySuccess}
+          >
+            {copySuccess ? "Copied!" : "Copy to Clipboard"}
+          </Button>
           <Alert
             variant="outlined"
             severity="warning"
@@ -97,15 +158,29 @@ export const DocumentPreviewPage = () => {
             unrelated private information) is anonymised or redacted where
             appropriate to comply with GDPR regulations.
           </Alert>
-          <Markdown>
-            {documentType === DocumentType.ListingRequest
-              ? documentRequestUpdate?.data.uiComponentData
-                  .detailedListingsRequestDocument || ""
-              : documentRequestUpdate?.data.uiComponentData
-                  .auditEvidenceRequestDocuments[0].content || ""}
-          </Markdown>
+          <div ref={markdownRef}>
+            <Markdown>
+              {documentType === DocumentType.ListingRequest
+                ? documentRequestUpdate?.data.uiComponentData
+                    .detailedListingsRequestDocument || ""
+                : documentRequestUpdate?.data.uiComponentData
+                    .auditEvidenceRequestDocuments[0].content || ""}
+            </Markdown>
+          </div>
         </CardContent>
       </Card>
+      <Snackbar
+        open={copySuccess}
+        color="success"
+      >
+        <SnackbarContent
+          message="Copied to Clipboard"
+          action={<CheckIcon sx={{ color: "white" }} />}
+          sx={{
+            backgroundColor: "success.main",
+          }}
+        />
+      </Snackbar>
     </Box>
   );
 };
