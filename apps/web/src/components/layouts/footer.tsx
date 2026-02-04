@@ -13,7 +13,7 @@ export const Footer = () => {
         mt: "auto",
         bgcolor: "primary.main",
         borderRadius: "12px 12px 0 0",
-        zIndex: (theme) => theme.zIndex.drawer + 1,
+        zIndex: (theme) => theme.zIndex.drawer - 1,
       }}
     >
       <Container maxWidth="xl">
