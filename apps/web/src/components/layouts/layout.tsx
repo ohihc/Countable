@@ -2,6 +2,7 @@ import { Outlet } from "react-router-dom";
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { Stack } from "@mui/material";
 import { Link, useLocation } from "react-router";
 import logo from "../../assets/countable-logo-light.svg";
@@ -10,6 +11,7 @@ import { HistoryMenu } from "./history-menu";
 
 export const Layout = () => {
   const location = useLocation();
+  const showRecentHistory = useMediaQuery("(min-width:600px)");
 
   return (
     <Box
@@ -35,9 +37,19 @@ export const Layout = () => {
           </Link>
         </Container>
       </AppBar>
-      <Box sx={{ flex: 1, display: "flex", mt: 10, justifyContent: "center", mx: "auto", width: "100%" }} maxWidth="xl">
+      <Box
+        sx={{
+          flex: 1,
+          display: "flex",
+          mt: 10,
+          justifyContent: "center",
+          mx: "auto",
+          width: "100%",
+        }}
+        maxWidth="xl"
+      >
         <Stack direction="row" sx={{ flex: 1 }}>
-          {location.pathname === "/" && <HistoryMenu />}
+          {location.pathname === "/" && showRecentHistory && <HistoryMenu />}
           <Box sx={{ display: "flex", flex: 1 }}>
             <Outlet />
           </Box>

@@ -1,4 +1,5 @@
 import Typography from "@mui/material/Typography";
+import Box from "@mui/material/Box";
 import AutoAwesomeTwoToneIcon from "@mui/icons-material/AutoAwesomeTwoTone";
 import Stack from "@mui/material/Stack";
 import type {
@@ -13,9 +14,7 @@ type AuditStatusProps = {
 };
 export const AuditStatus = ({ auditSession }: AuditStatusProps) => {
   return (
-    <div>
-      {/* <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}> */}
-      {/* <AutoAwesomeTwoToneIcon color="secondary" /> */}
+    <Box sx={{ mb: 2 }}>
       <Typography variant="h4" gutterBottom>
         Case Details
       </Typography>
@@ -30,29 +29,6 @@ export const AuditStatus = ({ auditSession }: AuditStatusProps) => {
       >
         # {auditSession.id}
       </Typography>
-      {/* </Stack> */}
-      {/* <Typography
-        variant="subtitle2"
-        sx={{
-          color: "text.secondary",
-          borderLeft: 3,
-          borderColor: "text.secondary",
-          pl: 1,
-        }}
-      >
-        🤖 Agent: {streamResponse?.agent}
-      </Typography>
-      <Typography
-        variant="subtitle2"
-        sx={{
-          color: "text.secondary",
-          borderLeft: 3,
-          borderColor: "text.secondary",
-          pl: 1,
-        }}
-      >
-        💬 {streamResponse?.message}
-      </Typography> */}
-    </div>
+    </Box>
   );
 };

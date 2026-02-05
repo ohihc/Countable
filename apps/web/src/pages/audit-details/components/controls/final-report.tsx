@@ -269,7 +269,7 @@ export const FinalReport = ({ agentUpdate }: AgentControlProps) => {
                             key={preItem.key}
                             sx={{ display: "inline-block", mr: 2 }}
                           >
-                            <Chip label={`${preItem.label}: ${value}`} />
+                            <Chip sx={{my: 1}} label={`${preItem.label}: ${value}`} />
                           </Box>
                         );
                       default:

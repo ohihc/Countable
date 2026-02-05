@@ -7,33 +7,35 @@ import TimelineSeparator from "@mui/lab/TimelineSeparator";
 import TimelineConnector from "@mui/lab/TimelineConnector";
 import TimelineContent from "@mui/lab/TimelineContent";
 import TimelineDot from "@mui/lab/TimelineDot";
-import CheckCircleTwoToneIcon from "@mui/icons-material/CheckCircleTwoTone";
+import Box from "@mui/material/Box";
+import Stepper from "@mui/material/Stepper";
+import Step from "@mui/material/Step";
+import StepLabel from "@mui/material/StepLabel";
 import RadioButtonUncheckedTwoToneIcon from "@mui/icons-material/RadioButtonUncheckedTwoTone";
 import RadioButtonCheckedTwoToneIcon from "@mui/icons-material/RadioButtonCheckedTwoTone";
 import CheckIcon from "@mui/icons-material/Check";
 import Typography from "@mui/material/Typography";
 import ChecklistRtlTwoToneIcon from "@mui/icons-material/ChecklistRtlTwoTone";
-import {
-  AgentEventType,
-  type AuditSession,
-  type AuditStreamUpdate,
-} from "@repo/shared-types";
+import { type AuditSession, type AuditStreamUpdate } from "@repo/shared-types";
 
 type AuditStepsProps = {
   auditSession: AuditSession;
 };
 
-export const AuditSteps = ({ auditSession }: AuditStepsProps) => {
+const getAuditSteps = (auditSession: AuditSession) => {
   const latestUpdate: AuditStreamUpdate | null =
     (auditSession?.agentUpdates &&
       auditSession.agentUpdates.length > 0 &&
       auditSession.agentUpdates[auditSession.agentUpdates.length - 1]) ||
     null;
 
-  const auditSteps =
-    latestUpdate && latestUpdate.data.progress?.steps
-      ? latestUpdate.data.progress.steps
-      : [];
+  return latestUpdate && latestUpdate.data.progress?.steps
+    ? latestUpdate.data.progress.steps
+    : [];
+};
+
+export const AuditSteps = ({ auditSession }: AuditStepsProps) => {
+  const auditSteps = getAuditSteps(auditSession);
 
   return auditSteps.length > 0 ? (
     <Card>
@@ -108,6 +110,61 @@ export const AuditSteps = ({ auditSession }: AuditStepsProps) => {
         </Timeline>
       </CardContent>
     </Card>
+  ) : (
+    <></>
+  );
+};
+
+export const AuditStepsHorizontal = ({ auditSession }: AuditStepsProps) => {
+  const auditSteps = getAuditSteps(auditSession);
+
+  return auditSteps.length > 0 ? (
+    <Box sx={{ mb: 2 }}>
+      <Stepper alternativeLabel>
+        {auditSteps.map((step, index) => (
+          <Step
+            key={`${step.label}-${index}`}
+            active={step.status === "current"}
+          >
+            <StepLabel
+              slotProps={{
+                label: {
+                  sx: {
+                    wordBreak: "break-word",
+                    hyphens: "manual",
+                    fontSize: 13,
+                    color:
+                      step.status === "completed"
+                        ? "primary"
+                        : step.status === "current"
+                          ? "secondary"
+                          : "text.disabled",
+                  },
+                },
+              }}
+              slots={{
+                stepIcon: () =>
+                  step.status === "completed" ? (
+                    <CheckIcon fontSize="small" color="success" />
+                  ) : step.status === "current" ? (
+                    <RadioButtonCheckedTwoToneIcon
+                      fontSize="small"
+                      color="secondary"
+                    />
+                  ) : (
+                    <RadioButtonUncheckedTwoToneIcon
+                      fontSize="small"
+                      color="disabled"
+                    />
+                  ),
+              }}
+            >
+              {step.label}
+            </StepLabel>
+          </Step>
+        ))}
+      </Stepper>
+    </Box>
   ) : (
     <></>
   );

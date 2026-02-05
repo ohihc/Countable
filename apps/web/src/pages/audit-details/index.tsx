@@ -3,26 +3,18 @@ import { useEffect, useState } from "react";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
-import CardHeader from "@mui/material/CardHeader";
 import Grid from "@mui/material/Grid";
-import ChecklistRtlTwoToneIcon from "@mui/icons-material/ChecklistRtlTwoTone";
 import Typography from "@mui/material/Typography";
 import RadarTwoToneIcon from "@mui/icons-material/RadarTwoTone";
 import Button from "@mui/material/Button";
 import Skeleton from "@mui/material/Skeleton";
-import LinearProgress from "@mui/material/LinearProgress";
-import CircularProgress from "@mui/material/CircularProgress";
 import Divider from "@mui/material/Divider";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { useAuditSession } from "../../hooks/useAuditSession";
 import { useFirebaseFunction } from "../../hooks/useFirebaseFunction";
-import {
-  AgentEventType,
-  SessionStatus,
-  type AuditStreamUpdate,
-} from "@repo/shared-types";
+import { SessionStatus, type AuditStreamUpdate } from "@repo/shared-types";
 import { AuditStatus } from "./components/audit-status";
-import { AuditSteps } from "./components/audit-steps";
-import { Stack } from "@mui/material";
+import { AuditSteps, AuditStepsHorizontal } from "./components/audit-steps";
 import TextType from "../../components/texts/text-type";
 import { AgentControl } from "./components/controls";
 import { AuditLog } from "./components/audit-log";
@@ -40,6 +32,7 @@ export const AuditDetailPage = () => {
   const { callFunctionStream } = useFirebaseFunction();
   const [isAuditing, setIsAuditing] = useState(false);
   const [latestMessage, setLatestMessage] = useState<string>("");
+  const showFullAuditSteps = useMediaQuery("(min-width:800px)");
 
   const [isAuditLogOpen, setIsAuditLogOpen] = useState(false);
 
@@ -250,7 +243,7 @@ export const AuditDetailPage = () => {
           justifyContent: "space-between",
           alignItems: "flex-start",
         }}
-        marginBottom={3}
+        marginBottom={1}
       >
         <AuditStatus auditSession={session} metadata={session.metadata} />
         <Button
@@ -258,11 +251,13 @@ export const AuditDetailPage = () => {
           size="small"
           startIcon={<RadarTwoToneIcon />}
           onClick={() => setIsAuditLogOpen(true)}
+          sx={{ mb: 1 }}
         >
           Audit Log
         </Button>
       </Grid>
       <Divider sx={{ mb: 3, borderColor: "#e9e9e9" }} />
+      {!showFullAuditSteps && <AuditStepsHorizontal auditSession={session} />}
       <Grid container direction="row" spacing={3}>
         <Grid size="grow">
           {isAuditing && (
@@ -320,9 +315,11 @@ export const AuditDetailPage = () => {
             />
           )}
         </Grid>
-        <Grid size="auto">
-          <AuditSteps auditSession={session} />
-        </Grid>
+        {showFullAuditSteps && (
+          <Grid size="auto">
+            <AuditSteps auditSession={session} />
+          </Grid>
+        )}
       </Grid>
       <AuditLog
         sessionId={session.id}
