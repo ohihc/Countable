@@ -8,22 +8,22 @@ export const phase1Mocks = {
           message:
             "Assessing the workflow to identify the next required agent...",
         },
-        datetime: "2026-02-01T14:24:11.393Z",
+        datetime: new Date().toISOString(),
         interactionId: null,
       },
       {
         status: "processing",
         data: {
-          message: "Calling upon DocumentParser to handle this task...",
+          message: "Initiating DocumentParser for the next phase...",
           arguments: {
-            fileName: "undefined",
-            fileSize: 0,
-            fileType: "undefined",
+            fileName: "management fee sample.pdf",
+            fileSize: 524288,
+            fileType: "application/pdf",
           },
         },
-        datetime: "2026-02-01T14:24:14.878Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXRUdKX2FmR0tESkcxbnNFUHRKcll5UVU",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXMnFLQ2FZYXpJT0dXMjhvUHhQQzVnQTA",
       },
       {
         status: "processing",
@@ -47,19 +47,19 @@ export const phase1Mocks = {
               {
                 name: "Office / Concierge Space Service Charge Contribution",
                 amount: 0,
-                category: "Other",
+                category: "Management",
                 year: 2024,
               },
               {
                 name: "Training",
                 amount: 17.2,
-                category: "Other",
+                category: "Management",
                 year: 2024,
               },
               {
                 name: "Uniforms",
                 amount: 15.92,
-                category: "Other",
+                category: "Management",
                 year: 2024,
               },
               {
@@ -84,6 +84,12 @@ export const phase1Mocks = {
                 name: "Water (Common Areas)",
                 amount: 4.97,
                 category: "Utilities",
+                year: 2024,
+              },
+              {
+                name: "CONTRACTS, MAINTENANCE AND SERVICES",
+                amount: 0,
+                category: "Maintenance",
                 year: 2024,
               },
               {
@@ -143,7 +149,7 @@ export const phase1Mocks = {
               {
                 name: "Estate Vehicle Leasing (incl. Maintenance & Insurance)",
                 amount: 2.4,
-                category: "Other",
+                category: "Maintenance",
                 year: 2024,
               },
               {
@@ -239,7 +245,7 @@ export const phase1Mocks = {
               {
                 name: "Refuse Removal Costs",
                 amount: 6,
-                category: "Other",
+                category: "Cleaning",
                 year: 2024,
               },
               {
@@ -263,7 +269,7 @@ export const phase1Mocks = {
               {
                 name: "Travel Plan Costs",
                 amount: 2.16,
-                category: "Other",
+                category: "Management",
                 year: 2024,
               },
               {
@@ -317,13 +323,13 @@ export const phase1Mocks = {
               {
                 name: "Safety Report",
                 amount: 7.2,
-                category: "Maintenance",
+                category: "Other",
                 year: 2024,
               },
               {
                 name: "Safety Report Case",
                 amount: 52.11,
-                category: "Maintenance",
+                category: "Other",
                 year: 2024,
               },
               {
@@ -353,7 +359,7 @@ export const phase1Mocks = {
               {
                 name: "Health and Safety Statutory Inspections",
                 amount: 12.03,
-                category: "Maintenance",
+                category: "Management",
                 year: 2024,
               },
               {
@@ -377,87 +383,69 @@ export const phase1Mocks = {
             ],
             totalAmount: 6046.82,
             currency: "GBP",
-            documentType: "ServiceChargeStatement",
+            documentType: "Service Charge Budget Statement 2024",
             metadata: {
-              itemCount: 57,
+              itemCount: 58,
               categories: [
                 "Management",
-                "Other",
                 "Utilities",
                 "Maintenance",
                 "Cleaning",
                 "Repairs",
+                "Other",
                 "Gardening",
                 "Insurance",
               ],
-              processingTime: 33526,
+              periodStart: "2024-01-01",
+              periodEnd: "2024-12-31",
+              note: "Annual service charge budget breakdown for the period of 2024.",
             },
           },
         },
-        datetime: "2026-02-01T14:24:17.879Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXRUdKX2FmR0tESkcxbnNFUHRKcll5UVU",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXMnFLQ2FZYXpJT0dXMjhvUHhQQzVnQTA",
       },
       {
         status: "processing",
-        data: {
-          message: "Workflow execution finished. Preparing summary...",
-        },
-        datetime: "2026-02-01T14:24:22.022Z",
+        data: { message: "All tasks completed. Compiling the path forward..." },
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIWRjJKX2FmM21IcGU1bnNFUGhaRDVZQQ",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXRHFPQ2FheVlETzdldmRJUHRQRFZ1QTA",
       },
       {
         status: "processing",
-        data: {
-          message: "Processing complete. Finalising...",
-        },
+        data: { message: "Execution done. Completing the process..." },
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXSDJKX2FjU3FIS080bnNFUGxJMl8yUVE",
-        datetime: "2026-02-01T14:24:29.939Z",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXSHFPQ2FmUGNFLTdldmRJUGtmRFZ1QTA",
+        datetime: new Date().toISOString(),
       },
       {
         status: "processed",
         data: {
           phase: 1,
           message:
-            "The Service Charge Statement has been successfully parsed. Please review the extracted line items and totals to ensure accuracy before we proceed to risk assessment.",
+            "The service charge budget for 2024 has been successfully extracted. Please review the categorized line items and the total budget of £6,046.82 before we proceed to risk assessment.",
           action: "render_ui",
           requiresUserApproval: true,
           nextInteractionGoal:
-            "Confirm the accuracy of the extracted service charge data to initiate the planning and risk assessment phase.",
+            "Confirm extracted budget data to begin risk assessment and threshold analysis.",
           progress: {
             steps: [
-              {
-                id: "extraction",
-                label: "Data Extraction",
-                status: "current",
-              },
-              {
-                id: "assessment",
-                label: "Risk Assessment",
-                status: "pending",
-              },
+              { id: "extraction", label: "Data Extraction", status: "current" },
+              { id: "assessment", label: "Risk Assessment", status: "pending" },
               {
                 id: "investigation",
                 label: "Investigation & Testing",
                 status: "pending",
               },
-              {
-                id: "final_review",
-                label: "Final Review",
-                status: "pending",
-              },
-              {
-                id: "completion",
-                label: "Completion",
-                status: "pending",
-              },
+              { id: "final_review", label: "Final Review", status: "pending" },
+              { id: "completion", label: "Completion", status: "pending" },
             ],
           },
           uiComponent: "parsed_data_review",
           uiComponentData: {
-            documentType: "Service Charge Statement",
+            documentType: "Service Charge Budget Statement 2024",
             currency: "GBP",
             totalAmount: 6046.82,
             lineItems: [
@@ -475,19 +463,19 @@ export const phase1Mocks = {
               },
               {
                 amount: 0,
-                category: "Other",
+                category: "Management",
                 name: "Office / Concierge Space Service Charge Contribution",
                 year: 2024,
               },
               {
                 amount: 17.2,
-                category: "Other",
+                category: "Management",
                 name: "Training",
                 year: 2024,
               },
               {
                 amount: 15.92,
-                category: "Other",
+                category: "Management",
                 name: "Uniforms",
                 year: 2024,
               },
@@ -513,6 +501,12 @@ export const phase1Mocks = {
                 amount: 4.97,
                 category: "Utilities",
                 name: "Water (Common Areas)",
+                year: 2024,
+              },
+              {
+                amount: 0,
+                category: "Maintenance",
+                name: "CONTRACTS, MAINTENANCE AND SERVICES",
                 year: 2024,
               },
               {
@@ -571,7 +565,7 @@ export const phase1Mocks = {
               },
               {
                 amount: 2.4,
-                category: "Other",
+                category: "Maintenance",
                 name: "Estate Vehicle Leasing (incl. Maintenance & Insurance)",
                 year: 2024,
               },
@@ -667,7 +661,7 @@ export const phase1Mocks = {
               },
               {
                 amount: 6,
-                category: "Other",
+                category: "Cleaning",
                 name: "Refuse Removal Costs",
                 year: 2024,
               },
@@ -691,7 +685,7 @@ export const phase1Mocks = {
               },
               {
                 amount: 2.16,
-                category: "Other",
+                category: "Management",
                 name: "Travel Plan Costs",
                 year: 2024,
               },
@@ -745,13 +739,13 @@ export const phase1Mocks = {
               },
               {
                 amount: 7.2,
-                category: "Maintenance",
+                category: "Other",
                 name: "Safety Report",
                 year: 2024,
               },
               {
                 amount: 52.11,
-                category: "Maintenance",
+                category: "Other",
                 name: "Safety Report Case",
                 year: 2024,
               },
@@ -781,7 +775,7 @@ export const phase1Mocks = {
               },
               {
                 amount: 12.03,
-                category: "Maintenance",
+                category: "Management",
                 name: "Health and Safety Statutory Inspections",
                 year: 2024,
               },
@@ -804,24 +798,28 @@ export const phase1Mocks = {
                 year: 2024,
               },
             ],
+            address: null,
             metadata: {
-              itemCount: 57,
+              itemCount: 58,
               categories: [
                 "Management",
-                "Other",
                 "Utilities",
                 "Maintenance",
                 "Cleaning",
                 "Repairs",
+                "Other",
                 "Gardening",
                 "Insurance",
               ],
+              note: "Annual service charge budget breakdown for the period of 2024.",
+              periodEnd: "2024-12-31",
+              periodStart: "2024-01-01",
             },
           },
         },
-        datetime: "2026-02-01T14:24:29.942Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXSDJKX2FjU3FIS080bnNFUGxJMl8yUVE",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXSHFPQ2FmUGNFLTdldmRJUGtmRFZ1QTA",
       },
     ],
   },

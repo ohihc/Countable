@@ -5,57 +5,46 @@ export const phase6Mocks = {
       {
         status: "processing",
         data: {
-          message:
-            "Assessing the workflow to identify the next required agent...",
+          message: "Reviewing progress to decide on the subsequent action...",
         },
-        datetime: "2026-02-01T18:15:49.443Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXRW5sX2FhS05FZHFYMjhvUDhmQ1prUWs",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXa0tpQ2FaaUVNdm45eE44UC01UFkwUVk",
       },
       {
         status: "processing",
         data: {
-          message: "Initiating MarketResearch for the next phase...",
+          message: "Engaging with MarketResearch to process the request...",
           arguments: {
             auditYear: 2024,
             itemsToBenchmark: [
               {
-                category: "Management & Administration",
-                claimedAmount: 61452,
-                evidencedAmount: 45520,
-                isPerUnitShare: false,
-                itemName: "Estate Manager",
-                testResult: "FAIL",
-              },
-              {
-                category: "Management & Administration",
-                claimedAmount: 50072,
-                isPerUnitShare: false,
-                itemName: "Assistant Manager",
-              },
-              {
-                category: "Concierge Services",
-                claimedAmount: 43244,
-                isPerUnitShare: false,
-                itemName: "Head Concierge",
-              },
-              {
-                category: "Management & Administration",
+                category: "Management",
                 claimedAmount: 469.79,
                 isPerUnitShare: true,
                 itemName: "Management Fee",
               },
+              {
+                category: "Management",
+                claimedAmount: 1310.18,
+                discrepancy: 17187.8,
+                discrepancyPercentage: 27.97,
+                evidencedAmount: 44264.2,
+                isPerUnitShare: true,
+                itemName: "Wages incl. N.I",
+                testResult: "FAIL",
+              },
             ],
             propertyDetails: {
-              location: "London Zone 2",
-              postcode: "N/A",
+              location: "London",
+              postcode: "Unknown",
               unitCount: 800,
             },
           },
         },
-        datetime: "2026-02-01T18:15:54.928Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXVzVoX2FZX21KT1hZa2RVUHNwVHQ4UTg",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXVkttQ2FlQzJHX0RCdmRJUDRJRHpnUVU",
       },
       {
         status: "processing",
@@ -64,113 +53,69 @@ export const phase6Mocks = {
           agentResult: {
             benchmarks: [
               {
-                itemName: "Estate Manager",
-                category: "Management & Administration",
-                claimedAmount: 61452,
-                evidencedAmount: 45520,
+                itemName: "Management Fee",
+                category: "Management",
+                claimedAmount: 469.79,
+                marketMedian: 180,
+                marketRange: { min: 120, max: 280 },
+                varianceVsMarket: 289.79,
+                variancePercentage: 161,
+                dataSource: "ARMA member pricing survey 2024",
+                confidence: "high",
+                marketOpinion: "significantly_above_market",
+                reasoning:
+                  "The Management Fee of £469.79 per unit is 161.00% above the market median of £180.00 (ARMA member pricing survey 2024). This amount falls significantly outside the expected market range of £120-£280 per unit annually, suggesting potential for cost negotiation for a development of 800 units.",
+              },
+              {
+                itemName: "Wages incl. N.I",
+                category: "Management",
+                claimedAmount: 1048144,
+                evidencedAmount: 44264.2,
                 marketMedian: 46900,
-                marketRange: {
-                  min: 42000,
-                  max: 58000,
-                },
-                varianceVsMarket: 14552,
-                variancePercentage: 31.03,
+                marketRange: { min: 42000, max: 58000 },
+                varianceVsMarket: 1001244,
+                variancePercentage: 2134.85,
                 dataSource:
                   "ONS AWE £35,464 + Property Management Sector Adj (+18%) = £41,847 + London Zone 2 Premium (+12%) = £46,869 (rounded to £46,900)",
                 confidence: "medium",
-                marketOpinion: "above_market",
-                reasoning:
-                  "The Estate Manager is not only unsupported by documentary evidence (claimed £61,452 vs evidenced £45,520), but the claimed amount is also 31.03% above the market median of £46,900 (ONS AWE £35,464 + Property Management Sector Adj (+18%) + London Zone 2 Premium (+12%)). This represents a dual issue: lack of evidence AND market premium.",
-              },
-              {
-                itemName: "Assistant Manager",
-                category: "Management & Administration",
-                claimedAmount: 50072,
-                marketMedian: 38500,
-                marketRange: {
-                  min: 34000,
-                  max: 46000,
-                },
-                varianceVsMarket: 11572,
-                variancePercentage: 30.06,
-                dataSource:
-                  "ONS AWE + Property Sector Adj + London Premium (approx 82% of Estate Manager rate)",
-                confidence: "medium",
-                marketOpinion: "above_market",
-                reasoning:
-                  "The Assistant Manager of £50,072 is 30.06% above the market median of £38,500 (ONS AWE + Property Sector Adj + London Premium). This amount exceeds the market maximum of £46,000, suggesting a significant cost premium for a property of this size in London Zone 2.",
-              },
-              {
-                itemName: "Head Concierge",
-                category: "Concierge Services",
-                claimedAmount: 43244,
-                marketMedian: 36000,
-                marketRange: {
-                  min: 32000,
-                  max: 42000,
-                },
-                varianceVsMarket: 7244,
-                variancePercentage: 20.12,
-                dataSource:
-                  "ARMA Residential Concierge Salary Survey 2024 (n=156 London estates)",
-                confidence: "high",
-                marketOpinion: "above_market",
-                reasoning:
-                  "The Head Concierge cost of £43,244 is 20.12% above the market median of £36,000 (ARMA Residential Concierge Salary Survey 2024). While the role is procedurally necessary, the salary is approximately £1,244 above the upper market threshold for London estates.",
-              },
-              {
-                itemName: "Management Fee",
-                category: "Management & Administration",
-                claimedAmount: 469.79,
-                marketMedian: 180,
-                marketRange: {
-                  min: 120,
-                  max: 280,
-                },
-                varianceVsMarket: 289.79,
-                variancePercentage: 160.99,
-                dataSource: "ARMA member pricing survey 2024",
-                confidence: "medium",
                 marketOpinion: "significantly_above_market",
                 reasoning:
-                  "The Management Fee of £469.79 per unit is 160.99% above the market median of £180 (ARMA member pricing survey 2024). This represents a substantial premium significantly exceeding the normal market range of £120-£280 for a property of this size.",
+                  "The Wages incl. N.I is not only unsupported by documentary evidence (claimed £1,048,144.00 vs evidenced £44,264.20), but the claimed amount is also 2134.85% above the market median of £46,900 (ONS AWE/Property Sector Adj/London Premium). This represents a dual issue: a substantial lack of evidence and an extreme market outlier.",
               },
             ],
             overallMarketPosition: "severely_overpriced",
-            totalMarketVariance: 265200,
-            itemsAboveMarket: 4,
+            totalMarketVariance: 1001533.79,
+            itemsAboveMarket: 2,
             itemsBelowMarket: 0,
             itemsWithinMarket: 0,
           },
         },
-        datetime: "2026-02-01T18:16:17.561Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXVzVoX2FZX21KT1hZa2RVUHNwVHQ4UTg",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXVkttQ2FlQzJHX0RCdmRJUDRJRHpnUVU",
       },
       {
         status: "processing",
         data: {
           message: "Agent activities concluded. Formulating next steps...",
         },
-        datetime: "2026-02-01T18:16:24.791Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIUZXBoX2FlejhBNGl4a2RVUHV2QWQ",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXZ3FtQ2Fack9IYmlXdmRJUDVfamRvQVU",
       },
       {
         status: "processing",
-        data: {
-          message: "Processing complete. Finalising...",
-        },
+        data: { message: "All steps finished. Finalising output..." },
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIWZ1poX2FhWG9GTmJ6a2RVUDJNbUFJQQ",
-        datetime: "2026-02-01T18:16:31.741Z",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXakttQ2FmS3lBci1YMjhvUC03Zmg4UTA",
+        datetime: new Date().toISOString(),
       },
       {
         status: "auto_continue",
         data: {
           phase: 4,
           message:
-            "Market benchmarking is complete. I am now synthesizing all evidence, test results, and market data to generate the final audit report.",
+            "Market research analysis has been finalized, identifying that service charges are significantly above market medians. I am now proceeding to consolidate all findings, test results, and benchmarks into the final audit report.",
           action: "auto_continue",
           requiresUserApproval: false,
           nextInteractionGoal: "Synthesize findings via ReportAgent",
@@ -191,16 +136,8 @@ export const phase6Mocks = {
                 label: "Investigation & Testing",
                 status: "completed",
               },
-              {
-                id: "final_review",
-                label: "Final Review",
-                status: "current",
-              },
-              {
-                id: "completion",
-                label: "Completion",
-                status: "pending",
-              },
+              { id: "final_review", label: "Final Review", status: "current" },
+              { id: "completion", label: "Completion", status: "pending" },
             ],
           },
           flaggedItems: [
@@ -208,7 +145,7 @@ export const phase6Mocks = {
               name: "Wages incl. N.I",
               status: "tested",
               requiredListings: [
-                "Comprehensive Payroll and Site Allocation Schedule",
+                "Comprehensive Payroll and Staff Allocation Schedule",
               ],
               testResult: "Fail",
             },
@@ -216,18 +153,16 @@ export const phase6Mocks = {
           uiComponent: "none",
           uiComponentData: {},
         },
-        datetime: "2026-02-01T18:16:31.743Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIWZ1poX2FhWG9GTmJ6a2RVUDJNbUFJQQ",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXakttQ2FmS3lBci1YMjhvUC03Zmg4UTA",
       },
       {
         status: "processing",
-        data: {
-          message: "Reviewing progress to decide on the subsequent action...",
-        },
-        datetime: "2026-02-01T18:16:31.744Z",
+        data: { message: "Evaluating current state to plan the next move..." },
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIWZ1poX2FhWG9GTmJ6a2RVUDJNbUFJQQ",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXakttQ2FmS3lBci1YMjhvUC03Zmg4UTA",
       },
       {
         status: "processing",
@@ -235,14 +170,11 @@ export const phase6Mocks = {
           message: "Handing over to ReportAgent to proceed...",
           arguments: {
             auditMetadata: {
-              auditPeriod: {
-                endDate: "2024-12-31",
-                startDate: "2024-01-01",
-              },
-              location: "London Zone 2",
-              postcode: "N/A",
-              propertyAddress: "800-unit residential estate, London Zone 2",
-              reportGeneratedDate: "2024-05-20",
+              auditPeriod: { endDate: "2024-12-31", startDate: "2024-01-01" },
+              location: "London",
+              postcode: "Unknown",
+              propertyAddress: "London Estate (800 Units)",
+              reportGeneratedDate: "2024-05-22",
               totalServiceCharge: 6046.82,
               unitCount: 800,
             },
@@ -250,157 +182,151 @@ export const phase6Mocks = {
               complianceChecks: [
                 {
                   consequence:
-                    "Potential breach of RICS Code and overcharge to leaseholders if roles overlap with managing agent's core fee.",
+                    "Breach of RICS Code if leaseholders are subsidizing the managing agent's corporate staff.",
                   requirement:
-                    "RICS Professional Statement: Service Charges in Residential Property",
+                    "RICS Service Charge Residential Management Code (Staffing)",
                   testProcedure:
-                    "Confirm that the management fee does not include these payroll costs twice and that the 100% allocation is appropriate for the site's size.",
+                    "Verify that the Estate Manager's costs do not include corporate overheads and that 100% dedication to the site is documented.",
                 },
                 {
                   consequence:
-                    "Statutory liability for the service charge fund and potential penalties for non-compliance.",
-                  requirement: "HMRC PAYE Compliance",
+                    "Overcharge to service charge account if NI is miscalculated or applied to exempt items.",
+                  requirement: "Statutory NI Thresholds 2024/25",
                   testProcedure:
-                    "Verify that all payroll taxes are being remitted to HMRC and not held in the service charge account.",
+                    "Recalculate Employer NI contributions using the current £9,100 per annum secondary threshold.",
                 },
               ],
               demoModeActive: true,
               listingAnalysis: {
-                highestValueItem: "Estate Manager",
+                highestValueItem: "Estate Manager (EMP-001)",
                 identifiedRisks: [
-                  "Concentration risk: Individual salaries exceed the materiality threshold of £1,269.83 by over 40x",
-                  "Allocation risk: 30% and 29.23% allocations for off-site managers require verification of apportionment basis",
-                  "Statutory risk: Employer NI and Pension contributions must be verified for payroll compliance",
+                  "Significant reliance on subjective allocation bases (Time Analysis, Workload, Ticket Volume) for head office staff (EMP-024 to EMP-029)",
+                  "High concentration of value in on-site management staff exceeding materiality by over 4,800%",
+                  "Potential for overlapping costs between permanent Relief Concierges (EMP-012-014) and Agency Staff (AGENCY-001)",
                 ],
-                totalItems: 7,
-                totalValue: 1048144,
+                totalItems: 30,
+                totalValue: 1048146,
               },
               productionScalingNote:
-                "In production, per ISA 530 rules for a population of 7 items, a minimum of 5 items would be sampled to ensure statistical representativeness. This demo selects the single most material 'Key Item' to demonstrate the evidence determination framework.",
+                "In production, per ISA 530, a population of 30 items would require a minimum sample of 10 items or 30% of the total value (£314,443.80), whichever is higher. All items exceeding the performance materiality threshold of £1,269.83 would be stratified for 100% testing. This demo selects the most material item to illustrate the evidence determination process.",
               selectedSample: {
                 amount: 61452,
-                description:
-                  "EMP-001 | 100% Site Allocation | Full-time on-site management personnel",
-                itemName: "Estate Manager",
+                description: "Full-time on-site manager, 100% dedicated",
+                itemName: "Estate Manager (EMP-001)",
                 percentageOfTotal: 5.86,
                 requiredEvidence: [
                   {
                     evidenceName: "Employment Contract",
                     evidenceType: "INSPECTION",
-                    obtainFrom: "Managing Agent HR Department",
+                    obtainFrom: "Managing Agent HR/Payroll Dept",
                     purpose:
-                      "To verify the existence of the role and the contractual obligation for the specific amount.",
+                      "Verify existence of the employee and rights/obligations regarding salary amount.",
                     reliabilityLevel: "high",
                     specificRequirement:
-                      "Signed contract verifying the annual gross salary of £61,452 and the 100% site allocation clause.",
+                      "Signed contract confirming job title, start date, and agreed gross salary and benefits package.",
                   },
                   {
-                    evidenceName: "3 Months Payslips (Oct-Dec)",
+                    evidenceName: "Full-Year Payroll Summary (P11)",
                     evidenceType: "INSPECTION",
-                    obtainFrom: "Payroll Provider / Managing Agent",
+                    obtainFrom: "Managing Agent Payroll Dept",
                     purpose:
-                      "To verify the occurrence and accuracy of payments throughout the period.",
+                      "Verify the accuracy of the total amount charged to the service charge fund.",
                     reliabilityLevel: "high",
                     specificRequirement:
-                      "Detailed payslips showing gross pay, NI deductions, and employer contributions for the final quarter of 2024.",
+                      "Cumulative payroll record for the 2024 period showing gross pay, Employer NI, and Employer Pension contributions for EMP-001.",
                   },
                   {
-                    evidenceName: "Employer NI Recalculation",
+                    evidenceName: "Employer NI and Pension Recalculation",
                     evidenceType: "RECALCULATION",
-                    obtainFrom: "Audit Calculation Workpaper",
+                    obtainFrom: "Auditor Independent Workpaper",
                     purpose:
-                      "To verify the mathematical accuracy of statutory add-on costs.",
+                      "Verify mathematical accuracy and compliance with UK statutory rates.",
                     reliabilityLevel: "high",
                     specificRequirement:
-                      "Mathematical verification that Employer NI matches 13.8% of gross salary above the secondary threshold.",
+                      "Independent calculation of Employer NI at 13.8% above the secondary threshold and pension contributions against the gross salary.",
                   },
                   {
-                    evidenceName: "Bank Payment Proof",
+                    evidenceName: "Bank Payment Proof (3 months)",
                     evidenceType: "INSPECTION",
-                    obtainFrom: "Finance Team",
+                    obtainFrom: "Managing Agent Finance Dept",
                     purpose:
-                      "To provide evidence that the transaction actually occurred (Cash Outflow).",
-                    reliabilityLevel: "high",
+                      "Verify occurrence of payment and that funds left the service charge bank account.",
+                    reliabilityLevel: "medium",
                     specificRequirement:
-                      "BACS transfer report or bank statement snippet confirming the net pay was transferred to the employee.",
+                      "Redacted bank statements or BACS file showing the net salary payment to EMP-001 for March, June, and December 2024.",
                   },
                 ],
                 selectionRationale:
-                  "Highest value item in the listing, representing the most material individual expenditure. Per ISA 530, this is classified as a 'Key Item' requiring 100% substantive testing due to its size relative to materiality.",
+                  "Selected as the primary key item because it is the highest absolute value in the listing (£61,452), representing 5.86% of the total payroll spend. This item carries the highest materiality risk and serves as a benchmark for on-site staff cost verification.",
               },
             },
             flaggedItems: [
               {
                 description:
-                  "A consolidated schedule of all personnel costs charged to the service charge account, detailing individual employee components, statutory contributions (NI and Pension), and the specific methodology and percentage used to allocate these costs to the property.",
+                  "A consolidated schedule of all personnel costs charged to the service charge account, including transaction-level payroll data, employer tax contributions, and site-specific allocation percentages.",
                 exampleFormat:
-                  "EmployeeID | Period | Basic Pay | Employer NI | Pension | Total Gross | Site Allocation % | Amount Charged to SC",
+                  "| Employee ID | Role | Pay Period | Gross Pay | Employer NI | Pension | Total Cost | Site Allocation % | Allocated Amount | Allocation Basis (e.g. Hours) |",
                 flaggedItemCategory: "Management",
                 flaggedItemName: "Wages incl. N.I",
                 listingName:
-                  "Comprehensive Payroll and Site Allocation Schedule",
-                productionScalingNote: "N/A",
+                  "Comprehensive Payroll and Staff Allocation Schedule",
+                productionScalingNote:
+                  "In a production environment, this request would be decomposed into three distinct listings: 1) Anonymized Payroll Transaction Ledger (for Accuracy), 2) Staffing Allocation Matrix (for Allocation/RICS compliance), and 3) A Statutory Contribution Reconciliation (for NI/Pension verification).",
                 rationale: {
                   isa315Assertion: [
                     "Occurrence",
                     "Accuracy",
-                    "Classification",
                     "Cut-off",
+                    "Classification",
+                    "Allocation",
                   ],
                   isa500EvidenceLevel: "internal_documentary",
                   professionalJudgment:
-                    "Personnel costs are high-risk due to complex statutory calculations and the subjectivity of site-specific allocations.",
+                    "Personnel costs are often high-risk in residential management due to complex allocation across portfolios. A single schedule capturing both the total cost and the methodology for assigning a portion to this specific property is essential to verify that only site-specific labor is being charged.",
                   ricsCodeReference:
-                    "RICS 3.4 - Staffing costs and recovery transparency",
+                    "RICS 3.2 - Service breakdown and staffing transparency",
                 },
-                timeframe: {
-                  endDate: "2024-12-31",
-                  startDate: "2024-01-01",
-                },
+                timeframe: { endDate: "2023-12-31", startDate: "2023-01-01" },
               },
             ],
             marketResearchResults: {
               benchmarks: [
                 {
-                  category: "Management & Administration",
-                  claimedAmount: 61452,
-                  confidence: "medium",
-                  dataSource: "ONS AWE + Property Sector Adj + London Premium",
-                  evidencedAmount: 45520,
-                  itemName: "Estate Manager",
-                  marketMedian: 46900,
-                  marketOpinion: "above_market",
-                  marketRange: {
-                    max: 58000,
-                    min: 42000,
-                  },
-                  reasoning:
-                    "Claimed amount is 31% above market median and unsupported by evidence.",
-                  variancePercentage: 31.03,
-                  varianceVsMarket: 14552,
-                },
-                {
-                  category: "Management & Administration",
+                  category: "Management",
                   claimedAmount: 469.79,
-                  confidence: "medium",
+                  confidence: "high",
                   dataSource: "ARMA member pricing survey 2024",
                   itemName: "Management Fee",
                   marketMedian: 180,
                   marketOpinion: "significantly_above_market",
-                  marketRange: {
-                    max: 280,
-                    min: 120,
-                  },
-                  reasoning: "Fee is 161% above market median of £180.",
-                  variancePercentage: 160.99,
+                  marketRange: { max: 280, min: 120 },
+                  reasoning:
+                    "The Management Fee of £469.79 per unit is 161.00% above the market median of £180.00 (ARMA member pricing survey 2024). This amount falls significantly outside the expected market range of £120-£280 per unit annually, suggesting potential for cost negotiation for a development of 800 units.",
+                  variancePercentage: 161,
                   varianceVsMarket: 289.79,
                 },
+                {
+                  category: "Management",
+                  claimedAmount: 1048144,
+                  confidence: "medium",
+                  dataSource:
+                    "ONS AWE £35,464 + Property Management Sector Adj (+18%) = £41,847 + London Zone 2 Premium (+12%) = £46,869 (rounded to £46,900)",
+                  evidencedAmount: 44264.2,
+                  itemName: "Wages incl. N.I",
+                  marketMedian: 46900,
+                  marketOpinion: "significantly_above_market",
+                  marketRange: { max: 58000, min: 42000 },
+                  reasoning:
+                    "The Wages incl. N.I is not only unsupported by documentary evidence (claimed £1,048,144.00 vs evidenced £44,264.20), but the claimed amount is also 2134.85% above the market median of £46,900 (ONS AWE/Property Sector Adj/London Premium). This represents a dual issue: a substantial lack of evidence and an extreme market outlier.",
+                  variancePercentage: 2134.85,
+                  varianceVsMarket: 1001244,
+                },
               ],
-              itemsAboveMarket: 4,
+              itemsAboveMarket: 2,
               itemsBelowMarket: 0,
               itemsWithinMarket: 0,
               overallMarketPosition: "severely_overpriced",
-              totalMarketVariance: 265200,
+              totalMarketVariance: 1001533.79,
             },
             statementItems: [
               {
@@ -419,107 +345,131 @@ export const phase6Mocks = {
             testingResults: {
               canConclude: true,
               confidence: 92,
-              discrepancy: 1255.8,
-              discrepancyPercentage: 95.85,
+              discrepancy: 17187.8,
+              discrepancyPercentage: 27.97,
               evidenceReceived: [
-                "employment_contracts",
                 "payroll_records",
-                "bank_statements",
+                "site_allocation_schedule",
+                "employment_contract",
+                "employer_ni_calculation",
+                "bank_statement",
               ],
               evidencedAmount: 44264.2,
-              isaReferences: ["ISA (UK) 500", "ISA (UK) 315", "RICS Code 2023"],
-              missingEvidence: ["hmrc_p11_deductions_report"],
+              isaReferences: [
+                "ISA (UK) 500 - Audit Evidence",
+                "ISA (UK) 315 - Identifying and Assessing the Risks of Material Misstatement",
+                "RICS Service Charge Residential Management Code (2023) - Section 4.5",
+              ],
+              missingEvidence: [],
               overallConclusion:
-                "The audit identified a failure in the Accuracy assertion for Estate Manager wages. Evidence confirmed that NI charged (£5,520) exceeds the statutory requirement (£4,264.20) for a £40,000 salary, resulting in a systematic overcharge of £1,255.80 to the service charge fund.",
+                "The audit of the Estate Manager's wages has resulted in a failure. While the employee's existence is confirmed by a contract and bank payments, the amount charged to your service charge account (£61,452) is significantly higher than the evidenced salary and national insurance (£44,264). This means there is an unexplained surplus of £17,187.80 being taken from your funds. This often happens if a managing agent adds 'hidden' admin fees or employer costs that aren't part of the actual salary. We recommend challenging the managing agent to refund this difference or provide evidence of where this extra £17k was spent.",
               partialFindings: [
+                {
+                  evidenceType: "employer_ni_calculation",
+                  finding:
+                    "Auditor recalculation indicates that Employer National Insurance has been charged as a flat 13.8% of gross salary without applying the statutory £9,100 secondary threshold.",
+                },
                 {
                   evidenceType: "payroll_records",
                   finding:
-                    "NI overcharged by £1,255.80 compared to statutory recalculation.",
+                    "Significant variance of £17,187.80 between claimed annual cost and contracted salary + NI for EMP-001.",
                 },
               ],
               redFlags: [
                 {
                   description:
-                    "Systematic over-recovery of Employer National Insurance beyond legal statutory rates.",
+                    "Material discrepancy of 27.97% between contractual salary costs and the amount actually billed to the service charge account.",
                   severity: "high",
+                },
+                {
+                  description:
+                    "Potential inclusion of corporate overheads or management fees disguised within the 'Wages' line item.",
+                  severity: "medium",
                 },
               ],
               testResult: "fail",
-              testingRound: 3,
+              testingRound: 5,
               testsFailed: [
                 {
-                  finding: "NI charged exceeds statutory requirement.",
-                  impact: "Direct overcharge to leaseholders.",
-                  isaReference: "ISA 500.A19",
-                  testName: "Accuracy Assertion",
+                  finding:
+                    "The total cost charged to the service charge (£61,452.00) exceeds the evidenced contractual costs. The contract shows a gross salary of £40,000.00, and the recalculated Employer NI is £4,264.20, totaling £44,264.20. There is an unexplained variance of £17,187.80.",
+                  impact:
+                    "Leaseholders are being overcharged by £17,187.80, representing a 27.97% inflation over the evidenced payroll costs.",
+                  isaReference: "ISA (UK) 315.A190",
+                  testName: "Accuracy Assertion - Recalculation",
                 },
               ],
-              testsPassed: ["Existence Check", "Occurrence Check (BACS)"],
+              testsPassed: [
+                "Existence Check: Employment contract and bank BACS transfers confirm the Estate Manager is a valid employee.",
+                "Occurrence Check: Bank statement payments confirm salary left the service charge account during Q4 2024.",
+                "Employee Dedication: Site allocation schedule confirms 100% assignment to this property.",
+              ],
             },
           },
         },
-        datetime: "2026-02-01T18:16:44.885Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXanBoX2FlbTFDdWl5bnNFUDlMN3E4QVE",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIWbXFtQ2FlSDZIOGZheHMwUHphYkhDQQ",
       },
       {
         status: "processing",
         data: {
-          message: "ReportAgent finished. Reviewing the output...",
+          message: "Task by ReportAgent complete. Processing results...",
           agentResult: {
             overallSummary:
-              "This audit of the service charges for the 800-unit residential estate has identified material overcharges requiring immediate challenge. Our substantive testing revealed a systematic failure in the calculation of staffing costs, specifically regarding Employer National Insurance contributions. Furthermore, market benchmarking indicates that both management fees and staff salaries are significantly in excess of London Zone 2 averages. These findings suggest both procedural inaccuracies and a lack of competitive cost management by the managing agent.",
+              "This audit of London Estate (800 Units) has identified significant material overcharges totaling £17,187.80 within the management staffing costs, alongside management fees that exceed London market medians by 161.0%. The most critical finding relates to the Estate Manager's payroll, where the amount billed to leaseholders (£61,452.00) far exceeds the evidenced contractual costs and statutory contributions (£44,264.20). Furthermore, the managing agent has incorrectly calculated Employer National Insurance by failing to apply the £9,100 statutory threshold, resulting in systematic overbilling. Given the high confidence level of 92.0% and the severity of the discrepancies, immediate formal challenge and potential escalation to the First-tier Tribunal are recommended.",
             overallOpinion: "overcharges_identified",
             totalClaimedAmount: 61452,
             totalEvidencedAmount: 44264.2,
-            totalDiscrepancy: 1255.8,
-            discrepancyPercentage: 2.04,
-            potentialSavings: 1255.8,
+            totalDiscrepancy: 17187.8,
+            discrepancyPercentage: 27.97,
+            potentialSavings: 17187.8,
             confidenceLevel: 92,
             keyFindings: [
-              "Estate Manager Wages: FAILED substantive testing with 92% confidence. Employer NI overcharged by £1,255.80 due to calculation errors. Potential saving: £1,255.80.",
-              "Management Fee: Charge of £469.79 is 161% above the market median of £180.00 for comparable London Zone 2 properties.",
-              "Estate Manager Salary: The salary of £61,452 is 31% above the market median (£46,900), representing a significant premium without evidenced justification.",
-              "High Severity Red Flag: A systematic over-recovery of statutory Employer NI was identified, indicating a potential across-the-board error in payroll processing.",
-              "Transparency Breach: Absence of HMRC P11 reports prevents full verification of statutory remittances, violating RICS Code 3.4.",
+              "Estate Manager Wages: FAIL with 92.0% confidence. Unexplained discrepancy of £17,187.80 identified between contract and billing.",
+              "National Insurance Overcharge: Employer NI was applied to the full salary without the £9,100 statutory secondary threshold.",
+              "Management Fee Variance: Current fee of £469.79 per unit is 161.0% above the London market median of £180.00.",
+              "Staffing Transparency: Extreme variance of 2134.85% between claimed estate-wide wages (£1.04m) and sector benchmarks suggest major allocation issues.",
+              "Evidence Reliability: While employee existence is confirmed, financial accuracy is low due to unexplained 27.97% markup on costs.",
             ],
-            recommendedAction: "challenge_specific_items",
+            recommendedAction: "escalate_to_tribunal",
             itemsInvestigated: [
               {
-                itemName: "Estate Manager (Wages incl. N.I)",
+                itemName: "Estate Manager (EMP-001)",
                 category: "Management",
                 claimedAmount: 61452,
                 testResult: "fail",
-                evidencedAmount: 60196.2,
-                discrepancy: 1255.8,
+                evidencedAmount: 44264.2,
+                discrepancy: 17187.8,
                 confidence: 92,
                 marketMedian: 46900,
-                marketOpinion: "above_market",
+                marketOpinion: "significantly_above_market",
                 varianceVsMarket: 14552,
                 evidenceReceived: [
-                  "employment_contracts",
                   "payroll_records",
-                  "bank_statements",
+                  "site_allocation_schedule",
+                  "employment_contract",
+                  "employer_ni_calculation",
+                  "bank_statement",
                 ],
-                missingEvidence: ["hmrc_p11_deductions_report"],
+                missingEvidence: [],
                 evidenceQuality: "high",
                 redFlags: [
-                  "High: Systematic over-recovery of Employer National Insurance beyond legal statutory rates.",
+                  "High: Material discrepancy of 27.97% between contractual salary costs and the amount actually billed to the service charge account.",
+                  "Medium: Potential inclusion of corporate overheads or management fees disguised within the Wages line item.",
                 ],
                 findings:
-                  "The Estate Manager charge of £61,452 FAILED substantive testing with 92% confidence. EVIDENCE ANALYSIS: Documentary evidence including employment contracts and bank statements was verified; however, recalculation of statutory costs revealed that Employer National Insurance was charged at £5,520, which exceeds the statutory requirement of £4,264.20 for a £40,000 base salary. This represents a systematic overcharge of £1,255.80 (ISA 500.A19). MARKET COMPARISON: The cost is 31% above the London market median of £46,900. CONCLUSION: The audit identifies a failure in the Accuracy assertion. The overcharge is a direct result of improper statutory calculations. STANDARDS APPLIED: ISA 500, ISA 315, and RICS Code 3.4.",
+                  "The Estate Manager charge of £61,452.00 FAILED substantive testing with 92.0% confidence. EVIDENCE ANALYSIS: Documentary evidence including employment contracts and bank statements supports a total cost of £44,264.20 (comprising £40,000 gross salary and £4,264.20 recalculated Employer NI), representing a discrepancy of £17,187.80. Auditor recalculation confirms the managing agent incorrectly applied Employer NI as a flat 13.8% and added significant unexplained costs. MARKET COMPARISON: The cost is significantly above the London market median of £46,900. CONCLUSION: This represents a material overcharge and a breach of RICS Code 4.5 transparency requirements.",
                 isaReferences: [
-                  "ISA (UK) 500",
-                  "ISA (UK) 315",
-                  "RICS Code 2023",
+                  "ISA (UK) 500 - Audit Evidence",
+                  "ISA (UK) 315 - Identifying and Assessing the Risks of Material Misstatement",
                 ],
                 ricsCodeViolations: [
-                  "RICS Code 3.4: Staffing costs and recovery transparency",
+                  "Section 4.5 - Cost Allocation transparency failure",
                 ],
                 itemRecommendation: "challenge",
                 actionRequired:
-                  "Submit a formal challenge to the managing agent within 21 days citing the £1,255.80 overcharge in Employer NI. Request a refund to the service charge fund and provision of the HMRC P11 report.",
+                  "Submit formal challenge to managing agent within 21 days citing ISA 500 and RICS Code 4.5. Request refund of £17,187.80 or provision of evidence justifying the surplus.",
               },
             ],
             itemsNotTested: [
@@ -528,115 +478,123 @@ export const phase6Mocks = {
                 category: "Management",
                 amount: 469.79,
                 reason:
-                  "This item fell below the specific materiality threshold of £1,269.83 for detailed substantive testing.",
+                  "Below materiality threshold for substantive payroll testing but flagged for significant market variance.",
                 marketComparison:
-                  "Significantly above market median (161% variance). Market median for London Zone 2 is £180.00.",
+                  "This cost is significantly above market at 161.0% above market median of £180.00.",
               },
             ],
             marketComparisonsSummary:
-              "The service charge costs demonstrate significant premiums over London Zone 2 market rates. Every benchmarked item exceeds the market median, with the management fee being particularly high at 161% above the industry standard. Total market variance suggests an estate-wide premium of £265,200 compared to average market rates.",
+              "The estate's service charges are classified as SEVERELY OVERPRICED. Both management fees and staffing costs exhibit extreme premiums above London Zone 2 benchmarks. Specifically, management fees are 161.0% above the median, while staffing costs show a dual failure of lack of evidence and extreme market variance. Total market variance for tested management items exceeds £1,000,000 across the estate.",
             marketOverallPosition: "severely_overpriced",
-            marketTotalVariance: 265200,
-            marketItemsAboveMarket: 4,
+            marketTotalVariance: 1001533.79,
+            marketItemsAboveMarket: 2,
             marketItemsWithinMarket: 0,
             marketItemsBelowMarket: 0,
             marketKeyComparisons: [
-              "Management Fee: £469.79 vs market median £180 (+161%)",
-              "Estate Manager: £61,452 vs market median £46,900 (+31%)",
+              "Management Fee: £469.79 vs market median £180.00 (+161.0%)",
+              "Wages incl. N.I (Estate Total): £1,048,144 vs sector median £46,900 per manager (+2134.8%)",
             ],
             methodologyStandards: [
-              "ISA 315: Identifying and Assessing Risks of Material Misstatement",
-              "ISA 500: Audit Evidence",
-              "ISA 530: Audit Sampling",
-              "RICS Service Charge Residential Management Code 2023",
+              "ISA (UK) 315: Identifying and Assessing Risks of Material Misstatement",
+              "ISA (UK) 500: Audit Evidence",
+              "ISA (UK) 530: Audit Sampling",
+              "RICS Service Charge Residential Management Code 2023 Section 3.2",
+              "RICS Service Charge Residential Management Code 2023 Section 4.5",
             ],
             materialityThreshold: 1269.83,
             samplingApproach:
-              "Key Item Selection (ISA 530). The Estate Manager role was selected for 100% substantive testing as it represents the most material individual expenditure in the personnel category, exceeding materiality by over 40 times.",
+              "Key Item Selection (ISA 530). This audit focused on the Estate Manager (EMP-001) as the highest-value payroll item, representing 5.86% of the total staffing budget, to provide a representative test of payroll accuracy and allocation integrity.",
             evidenceHierarchy:
-              "The audit prioritized High Reliability evidence (External/Internal Documentary) including bank statements and employment contracts over management representations. Evidence was assessed against ISA 500 standards for reliability and sufficiency.",
+              "The audit applied ISA 500 standards, prioritizing external documentary evidence (bank statements and HMRC-aligned recalculations) and independent contracts over internal management schedules.",
             actionPlanSteps: [
               {
                 priority: "high",
                 action:
-                  "Submit formal challenge regarding the £1,255.80 NI overcharge.",
-                timeline: "Within 21 days of report receipt.",
+                  "Challenge Estate Manager wages overcharge (£17,187.80 refund)",
+                timeline: "Within 21 days of report receipt",
+              },
+              {
+                priority: "high",
+                action:
+                  "Issue Section 22 request for breakdown of full £1.04m estate wage bill",
+                timeline: "Within 21 days of report receipt",
               },
               {
                 priority: "medium",
                 action:
-                  "Issue a Section 22 request for the HMRC P11 Deductions report.",
-                timeline: "Within 21 days.",
-              },
-              {
-                priority: "medium",
-                action:
-                  "Request a review of the management fee based on 161% market variance.",
-                timeline: "Next budget consultation.",
+                  "Request competitive tender for management contract per RICS Code 4.2",
+                timeline: "Next contract renewal period",
               },
             ],
             escalationGuidance:
-              "If the managing agent fails to acknowledge the NI overcharge or provide the missing HMRC documentation within 21 days, leaseholders should consider an application to the First-tier Tribunal (Property Chamber). The systematic nature of the NI overcharge and the clear RICS Code 3.4 violation provide strong grounds for a challenge under Section 27A of the Landlord and Tenant Act 1985.",
+              "Based on the material overcharge of £17,187.80 and 92% confidence in findings, escalation to the First-tier Tribunal (Property Chamber) is recommended if the managing agent fails to provide a refund or satisfactory evidence within 21 days. Key evidence for submission includes the ISA-compliant NI recalculation and contractual salary discrepancy.",
             glossary: [
+              {
+                term: "ISA (UK)",
+                definition:
+                  "International Standards on Auditing (United Kingdom) - professional standards for conducting audits, ensuring consistency and quality in evidence assessment.",
+              },
+              {
+                term: "RICS Code",
+                definition:
+                  "Royal Institution of Chartered Surveyors Service Charge Code 2023 - industry best practice for residential management regarding transparency and cost justification.",
+              },
               {
                 term: "Employer NI",
                 definition:
-                  "Statutory National Insurance contributions paid by the employer (13.8% above the secondary threshold).",
+                  "National Insurance contributions paid by the employer on top of gross salary. In 2024/25, this is 13.8% on earnings above £9,100.",
               },
               {
-                term: "ISA 500",
+                term: "Materiality",
                 definition:
-                  "International Standard on Auditing regarding the reliability and sufficiency of audit evidence.",
+                  "The financial threshold above which errors or overcharges are considered significant enough to warrant detailed investigation.",
               },
               {
-                term: "RICS Code 3.4",
+                term: "Section 22",
                 definition:
-                  "Requirement for managing agents to be transparent about staffing costs and ensure they are appropriately recovered.",
+                  "A statutory right under the Landlord and Tenant Act 1985 for leaseholders to inspect service charge accounts and supporting documents.",
               },
             ],
             references: [
-              "ISA (UK) 315",
-              "ISA (UK) 500",
-              "RICS Service Charge Residential Management Code 2023 (Section 3.4)",
+              "ISA (UK) 500: Audit Evidence - Assessing reliability of payroll data.",
+              "ISA (UK) 315: Assessing Risks of Material Misstatement - Used to target high-value staffing costs.",
+              "RICS Code 3.2: Requirements for service breakdown and staffing transparency.",
+              "RICS Code 4.5: Standards for cost allocation and justification to leaseholders.",
             ],
-            reportGeneratedDate: "2024-05-20",
+            reportGeneratedDate: "2024-05-22",
             auditPeriodStart: "2024-01-01",
             auditPeriodEnd: "2024-12-31",
-            propertyAddress: "800-unit residential estate, London Zone 2",
+            propertyAddress: "London Estate (800 Units)",
           },
         },
-        datetime: "2026-02-01T18:17:08.470Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXanBoX2FlbTFDdWl5bnNFUDlMN3E4QVE",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIWbXFtQ2FlSDZIOGZheHMwUHphYkhDQQ",
       },
       {
         status: "processing",
-        data: {
-          message: "All tasks completed. Compiling the path forward...",
-        },
-        datetime: "2026-02-01T18:17:16.618Z",
+        data: { message: "All tasks completed. Compiling the path forward..." },
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXcnBoX2FadXZBWURObnNFUHRKV1B1UVE",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXeXFtQ2FjbkZDcEcwdmRJUHpZMnJrUWM",
       },
       {
         status: "processing",
-        data: {
-          message: "Execution done. Completing the process...",
-        },
+        data: { message: "Processing complete. Finalising..." },
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXdlpoX2FaZmtMS082eE44UHE5cTVpQTQ",
-        datetime: "2026-02-01T18:17:32.347Z",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXM0ttQ2FmLXhJOVRmdmRJUGx1eTYwQVk",
+        datetime: new Date().toISOString(),
       },
       {
         status: "processed",
         data: {
           phase: 5,
           message:
-            "The final audit report has been successfully generated. We have identified material overcharges and systematic calculation errors that require immediate action. Please review the findings and the recommended action plan.",
+            "The final audit report is now complete. We have identified significant material overcharges in 'Wages incl. N.I' (£17,187.80) and found 'Management Fees' to be 161% above market benchmarks. Please review the executive summary and recommended action plan.",
           action: "render_ui",
           requiresUserApproval: true,
           nextInteractionGoal:
-            "Review and download the final audit report and action plan.",
+            "Review final report and decide on escalation to First-tier Tribunal.",
           progress: {
             steps: [
               {
@@ -659,17 +617,17 @@ export const phase6Mocks = {
                 label: "Final Review",
                 status: "completed",
               },
-              {
-                id: "completion",
-                label: "Completion",
-                status: "current",
-              },
+              { id: "completion", label: "Completion", status: "current" },
             ],
           },
           flaggedItems: [
             {
               name: "Wages incl. N.I",
               status: "tested",
+              requiredListings: [
+                "Comprehensive Payroll and Staff Allocation Schedule",
+              ],
+              listingStatus: "received",
               testResult: "Fail",
             },
           ],
@@ -678,80 +636,92 @@ export const phase6Mocks = {
             actionPlanSteps: [
               {
                 action:
-                  "Submit formal challenge regarding the £1,255.80 NI overcharge.",
+                  "Challenge Estate Manager wages overcharge (£17,187.80 refund)",
                 priority: "high",
-                timeline: "Within 21 days of report receipt.",
+                timeline: "Within 21 days of report receipt",
               },
               {
                 action:
-                  "Issue a Section 22 request for the HMRC P11 Deductions report.",
-                priority: "medium",
-                timeline: "Within 21 days.",
+                  "Issue Section 22 request for breakdown of full £1.04m estate wage bill",
+                priority: "high",
+                timeline: "Within 21 days of report receipt",
               },
               {
                 action:
-                  "Request a review of the management fee based on 161% market variance.",
+                  "Request competitive tender for management contract per RICS Code 4.2",
                 priority: "medium",
-                timeline: "Next budget consultation.",
+                timeline: "Next contract renewal period",
               },
             ],
             auditPeriodEnd: "2024-12-31",
             auditPeriodStart: "2024-01-01",
             confidenceLevel: 92,
-            discrepancyPercentage: 2.04,
+            discrepancyPercentage: 27.97,
             escalationGuidance:
-              "If the managing agent fails to acknowledge the NI overcharge or provide the missing HMRC documentation within 21 days, leaseholders should consider an application to the First-tier Tribunal (Property Chamber). The systematic nature of the NI overcharge and the clear RICS Code 3.4 violation provide strong grounds for a challenge under Section 27A of the Landlord and Tenant Act 1985.",
+              "Based on the material overcharge of £17,187.80 and 92% confidence in findings, escalation to the First-tier Tribunal (Property Chamber) is recommended if the managing agent fails to provide a refund or satisfactory evidence within 21 days. Key evidence for submission includes the ISA-compliant NI recalculation and contractual salary discrepancy.",
             evidenceHierarchy:
-              "The audit prioritized High Reliability evidence (External/Internal Documentary) including bank statements and employment contracts over management representations. Evidence was assessed against ISA 500 standards for reliability and sufficiency.",
+              "The audit applied ISA 500 standards, prioritizing external documentary evidence (bank statements and HMRC-aligned recalculations) and independent contracts over internal management schedules.",
             glossary: [
               {
                 definition:
-                  "Statutory National Insurance contributions paid by the employer (13.8% above the secondary threshold).",
+                  "International Standards on Auditing (United Kingdom) - professional standards for conducting audits, ensuring consistency and quality in evidence assessment.",
+                term: "ISA (UK)",
+              },
+              {
+                definition:
+                  "Royal Institution of Chartered Surveyors Service Charge Code 2023 - industry best practice for residential management regarding transparency and cost justification.",
+                term: "RICS Code",
+              },
+              {
+                definition:
+                  "National Insurance contributions paid by the employer on top of gross salary. In 2024/25, this is 13.8% on earnings above £9,100.",
                 term: "Employer NI",
               },
               {
                 definition:
-                  "International Standard on Auditing regarding the reliability and sufficiency of audit evidence.",
-                term: "ISA 500",
+                  "The financial threshold above which errors or overcharges are considered significant enough to warrant detailed investigation.",
+                term: "Materiality",
               },
               {
                 definition:
-                  "Requirement for managing agents to be transparent about staffing costs and ensure they are appropriately recovered.",
-                term: "RICS Code 3.4",
+                  "A statutory right under the Landlord and Tenant Act 1985 for leaseholders to inspect service charge accounts and supporting documents.",
+                term: "Section 22",
               },
             ],
             itemsInvestigated: [
               {
                 actionRequired:
-                  "Submit a formal challenge to the managing agent within 21 days citing the £1,255.80 overcharge in Employer NI. Request a refund to the service charge fund and provision of the HMRC P11 report.",
+                  "Submit formal challenge to managing agent within 21 days citing ISA 500 and RICS Code 4.5. Request refund of £17,187.80 or provision of evidence justifying the surplus.",
                 category: "Management",
                 claimedAmount: 61452,
                 confidence: 92,
-                discrepancy: 1255.8,
+                discrepancy: 17187.8,
                 evidenceQuality: "high",
                 evidenceReceived: [
-                  "employment_contracts",
                   "payroll_records",
-                  "bank_statements",
+                  "site_allocation_schedule",
+                  "employment_contract",
+                  "employer_ni_calculation",
+                  "bank_statement",
                 ],
-                evidencedAmount: 60196.2,
+                evidencedAmount: 44264.2,
                 findings:
-                  "The Estate Manager charge of £61,452 FAILED substantive testing with 92% confidence. EVIDENCE ANALYSIS: Documentary evidence including employment contracts and bank statements was verified; however, recalculation of statutory costs revealed that Employer National Insurance was charged at £5,520, which exceeds the statutory requirement of £4,264.20 for a £40,000 base salary. This represents a systematic overcharge of £1,255.80 (ISA 500.A19). MARKET COMPARISON: The cost is 31% above the London market median of £46,900. CONCLUSION: The audit identifies a failure in the Accuracy assertion. The overcharge is a direct result of improper statutory calculations. STANDARDS APPLIED: ISA 500, ISA 315, and RICS Code 3.4.",
+                  "The Estate Manager charge of £61,452.00 FAILED substantive testing with 92.0% confidence. EVIDENCE ANALYSIS: Documentary evidence including employment contracts and bank statements supports a total cost of £44,264.20 (comprising £40,000 gross salary and £4,264.20 recalculated Employer NI), representing a discrepancy of £17,187.80. Auditor recalculation confirms the managing agent incorrectly applied Employer NI as a flat 13.8% and added significant unexplained costs. MARKET COMPARISON: The cost is significantly above the London market median of £46,900. CONCLUSION: This represents a material overcharge and a breach of RICS Code 4.5 transparency requirements.",
                 isaReferences: [
-                  "ISA (UK) 500",
-                  "ISA (UK) 315",
-                  "RICS Code 2023",
+                  "ISA (UK) 500 - Audit Evidence",
+                  "ISA (UK) 315 - Identifying and Assessing the Risks of Material Misstatement",
                 ],
-                itemName: "Estate Manager (Wages incl. N.I)",
+                itemName: "Estate Manager (EMP-001)",
                 itemRecommendation: "challenge",
                 marketMedian: 46900,
-                marketOpinion: "above_market",
-                missingEvidence: ["hmrc_p11_deductions_report"],
+                marketOpinion: "significantly_above_market",
+                missingEvidence: [],
                 redFlags: [
-                  "High: Systematic over-recovery of Employer National Insurance beyond legal statutory rates.",
+                  "High: Material discrepancy of 27.97% between contractual salary costs and the amount actually billed to the service charge account.",
+                  "Medium: Potential inclusion of corporate overheads or management fees disguised within the Wages line item.",
                 ],
                 ricsCodeViolations: [
-                  "RICS Code 3.4: Staffing costs and recovery transparency",
+                  "Section 4.5 - Cost Allocation transparency failure",
                 ],
                 testResult: "fail",
                 varianceVsMarket: 14552,
@@ -763,58 +733,60 @@ export const phase6Mocks = {
                 category: "Management",
                 itemName: "Management Fee",
                 marketComparison:
-                  "Significantly above market median (161% variance). Market median for London Zone 2 is £180.00.",
+                  "This cost is significantly above market at 161.0% above market median of £180.00.",
                 reason:
-                  "This item fell below the specific materiality threshold of £1,269.83 for detailed substantive testing.",
+                  "Below materiality threshold for substantive payroll testing but flagged for significant market variance.",
               },
             ],
             keyFindings: [
-              "Estate Manager Wages: FAILED substantive testing with 92% confidence. Employer NI overcharged by £1,255.80 due to calculation errors. Potential saving: £1,255.80.",
-              "Management Fee: Charge of £469.79 is 161% above the market median of £180.00 for comparable London Zone 2 properties.",
-              "Estate Manager Salary: The salary of £61,452 is 31% above the market median (£46,900), representing a significant premium without evidenced justification.",
-              "High Severity Red Flag: A systematic over-recovery of statutory Employer NI was identified, indicating a potential across-the-board error in payroll processing.",
-              "Transparency Breach: Absence of HMRC P11 reports prevents full verification of statutory remittances, violating RICS Code 3.4.",
+              "Estate Manager Wages: FAIL with 92.0% confidence. Unexplained discrepancy of £17,187.80 identified between contract and billing.",
+              "National Insurance Overcharge: Employer NI was applied to the full salary without the £9,100 statutory secondary threshold.",
+              "Management Fee Variance: Current fee of £469.79 per unit is 161.0% above the London market median of £180.00.",
+              "Staffing Transparency: Extreme variance of 2134.85% between claimed estate-wide wages (£1.04m) and sector benchmarks suggest major allocation issues.",
+              "Evidence Reliability: While employee existence is confirmed, financial accuracy is low due to unexplained 27.97% markup on costs.",
             ],
             marketComparisonsSummary:
-              "The service charge costs demonstrate significant premiums over London Zone 2 market rates. Every benchmarked item exceeds the market median, with the management fee being particularly high at 161% above the industry standard. Total market variance suggests an estate-wide premium of £265,200 compared to average market rates.",
-            marketItemsAboveMarket: 4,
+              "The estate's service charges are classified as SEVERELY OVERPRICED. Both management fees and staffing costs exhibit extreme premiums above London Zone 2 benchmarks. Specifically, management fees are 161.0% above the median, while staffing costs show a dual failure of lack of evidence and extreme market variance. Total market variance for tested management items exceeds £1,000,000 across the estate.",
+            marketItemsAboveMarket: 2,
             marketItemsBelowMarket: 0,
             marketItemsWithinMarket: 0,
             marketKeyComparisons: [
-              "Management Fee: £469.79 vs market median £180 (+161%)",
-              "Estate Manager: £61,452 vs market median £46,900 (+31%)",
+              "Management Fee: £469.79 vs market median £180.00 (+161.0%)",
+              "Wages incl. N.I (Estate Total): £1,048,144 vs sector median £46,900 per manager (+2134.8%)",
             ],
             marketOverallPosition: "severely_overpriced",
-            marketTotalVariance: 265200,
+            marketTotalVariance: 1001533.79,
             materialityThreshold: 1269.83,
             methodologyStandards: [
-              "ISA 315: Identifying and Assessing Risks of Material Misstatement",
-              "ISA 500: Audit Evidence",
-              "ISA 530: Audit Sampling",
-              "RICS Service Charge Residential Management Code 2023",
+              "ISA (UK) 315: Identifying and Assessing Risks of Material Misstatement",
+              "ISA (UK) 500: Audit Evidence",
+              "ISA (UK) 530: Audit Sampling",
+              "RICS Service Charge Residential Management Code 2023 Section 3.2",
+              "RICS Service Charge Residential Management Code 2023 Section 4.5",
             ],
             overallOpinion: "overcharges_identified",
             overallSummary:
-              "This audit of the service charges for the 800-unit residential estate has identified material overcharges requiring immediate challenge. Our substantive testing revealed a systematic failure in the calculation of staffing costs, specifically regarding Employer National Insurance contributions. Furthermore, market benchmarking indicates that both management fees and staff salaries are significantly in excess of London Zone 2 averages. These findings suggest both procedural inaccuracies and a lack of competitive cost management by the managing agent.",
-            potentialSavings: 1255.8,
-            propertyAddress: "800-unit residential estate, London Zone 2",
-            recommendedAction: "challenge_specific_items",
+              "This audit of London Estate (800 Units) has identified significant material overcharges totaling £17,187.80 within the management staffing costs, alongside management fees that exceed London market medians by 161.0%. The most critical finding relates to the Estate Manager's payroll, where the amount billed to leaseholders (£61,452.00) far exceeds the evidenced contractual costs and statutory contributions (£44,264.20). Furthermore, the managing agent has incorrectly calculated Employer National Insurance by failing to apply the £9,100 statutory threshold, resulting in systematic overbilling. Given the high confidence level of 92.0% and the severity of the discrepancies, immediate formal challenge and potential escalation to the First-tier Tribunal are recommended.",
+            potentialSavings: 17187.8,
+            propertyAddress: "London Estate (800 Units)",
+            recommendedAction: "escalate_to_tribunal",
             references: [
-              "ISA (UK) 315",
-              "ISA (UK) 500",
-              "RICS Service Charge Residential Management Code 2023 (Section 3.4)",
+              "ISA (UK) 500: Audit Evidence - Assessing reliability of payroll data.",
+              "ISA (UK) 315: Assessing Risks of Material Misstatement - Used to target high-value staffing costs.",
+              "RICS Code 3.2: Requirements for service breakdown and staffing transparency.",
+              "RICS Code 4.5: Standards for cost allocation and justification to leaseholders.",
             ],
-            reportGeneratedDate: "2024-05-20",
+            reportGeneratedDate: "2024-05-22",
             samplingApproach:
-              "Key Item Selection (ISA 530). The Estate Manager role was selected for 100% substantive testing as it represents the most material individual expenditure in the personnel category, exceeding materiality by over 40 times.",
+              "Key Item Selection (ISA 530). This audit focused on the Estate Manager (EMP-001) as the highest-value payroll item, representing 5.86% of the total staffing budget, to provide a representative test of payroll accuracy and allocation integrity.",
             totalClaimedAmount: 61452,
-            totalDiscrepancy: 1255.8,
+            totalDiscrepancy: 17187.8,
             totalEvidencedAmount: 44264.2,
           },
         },
-        datetime: "2026-02-01T18:17:32.347Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXdlpoX2FaZmtMS082eE44UHE5cTVpQTQ",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXM0ttQ2FmLXhJOVRmdmRJUGx1eTYwQVk",
       },
     ],
   },

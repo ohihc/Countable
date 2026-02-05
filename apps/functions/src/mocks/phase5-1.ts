@@ -5,84 +5,133 @@ export const phase5_1_Mocks = {
       {
         status: "processing",
         data: {
-          message: "Reviewing progress to decide on the subsequent action...",
+          message:
+            "Assessing the workflow to identify the next required agent...",
         },
-        datetime: "2026-02-01T15:52:42.557Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXRzNSX2FjMk5GTnFYMjhvUDhmQ1prUWs",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXczZTQ2FhZWxLdEhqbnNFUHVfYVJ3UWs",
       },
       {
         status: "processing",
         data: {
           message: "Initiating DocumentParser for the next phase...",
           arguments: {
-            fileName: "employment-contract.pdf",
-            fileSize: 0,
+            fileName: "employment-contract_payroll_NI_reconciliation.pdf",
+            fileSize: 524288,
             fileType: "application/pdf",
           },
         },
-        datetime: "2026-02-01T15:52:46.352Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXejNaX2FmYkxLZHZOeE44UGh1R2swUTg",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXeEtTQ2FmR05BdFd1eE44UGhNcXg0QVk",
       },
       {
         status: "processing",
         data: {
-          message: "DocumentParser has completed. Analysing the results...",
+          message: "DocumentParser finished. Reviewing the output...",
           agentResult: {
             success: true,
             lineItems: [
               {
-                name: "Employment Contract - Estate Manager",
-                amount: 45520,
-                category: "Management & Administration",
+                name: "Basic Salary (Annual Contracted)",
+                amount: 40000,
+                category: "Management",
                 year: 2024,
-                notes:
-                  "EMP-001 | Contract Date: 2023-11-15 | Employee Name: John Smith | Role: Estate Manager | Contract Term: Permanent | Annual Salary: £40,000 | Employer NI (13.8%): £5,520 | Total Employment Cost: £45,520 | Site Allocation: 100% (Clause 3.2: Employee shall work exclusively at 800-unit residential estate) | Start Date: 2024-01-01 | Signed: Employee & Managing Agent",
+                notes: "Paid monthly in arrears",
+              },
+              {
+                name: "Employer National Insurance (Annual Contracted)",
+                amount: 5520,
+                category: "Management",
+                year: 2024,
+                notes: "13.8% of gross salary",
+              },
+              {
+                name: "Total Employer Cost (October 2024)",
+                amount: 3793.33,
+                category: "Management",
+                year: 2024,
+                notes: "Includes £460.00 Employer NI",
+              },
+              {
+                name: "Total Employer Cost (November 2024)",
+                amount: 3793.33,
+                category: "Management",
+                year: 2024,
+                notes: "Includes £460.00 Employer NI",
+              },
+              {
+                name: "Total Employer Cost (December 2024)",
+                amount: 3793.34,
+                category: "Management",
+                year: 2024,
+                notes: "Includes £460.00 Employer NI",
+              },
+              {
+                name: "Corrected Total Annual Cost (Audit Re-calculation)",
+                amount: 44264.2,
+                category: "Management",
+                year: 2024,
+                notes: "Based on recalculated NI of £4,264.20",
               },
             ],
-            totalAmount: 45520,
+            totalAmount: 101164.2,
             currency: "GBP",
-            documentType: "Employment Contract",
+            documentType:
+              "Employment Contract and Comprehensive Payroll Records with NI Verification",
             metadata: {
-              itemCount: 1,
-              categories: ["Management & Administration"],
-              processingTime: 450,
+              itemCount: 6,
+              categories: ["Management"],
+              employeeId: "EMP-001",
+              employeeName: "Estate Manager Name",
+              referenceNumber: "EMP-001",
+              periodStart: "2024-10-01",
+              periodEnd: "2024-12-31",
+              supplier: "Property Management Company Limited",
+              documentComponents: [
+                "Permanent Employment Agreement",
+                "Monthly Payslips (Oct-Dec 2024)",
+                "NI Recalculation Worksheet",
+                "Annual Anualisation Summary",
+              ],
+              evidenceTypes: [
+                "employment_contract",
+                "payroll_records",
+                "employer_ni_calculation",
+              ],
+              note: "Combined evidence package containing original employment terms and actual Q4 payroll data. Audit verification indicates a £1,255.80 NI discrepancy between payslips and HMRC calculations.",
             },
           },
         },
-        datetime: "2026-02-01T15:52:49.354Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXejNaX2FmYkxLZHZOeE44UGh1R2swUTg",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXeEtTQ2FmR05BdFd1eE44UGhNcXg0QVk",
       },
       {
         status: "processing",
-        data: {
-          message: "All tasks completed. Compiling the path forward...",
-        },
-        datetime: "2026-02-01T15:52:54.734Z",
+        data: { message: "All tasks completed. Compiling the path forward..." },
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXMkhaX2FiamtGUEwtdmRJUGplUHY4QXc",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIWMmFTQ2FhWHVQSmZZdmRJUDBLX0RNQQ",
       },
       {
         status: "processing",
-        data: {
-          message: "All steps finished. Finalising output...",
-        },
+        data: { message: "Wrapping up operations. Finalising..." },
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXM1haX2FhN1FCdm4teE44UHNfRHk2QTg",
-        datetime: "2026-02-01T15:52:59.699Z",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXNEtTQ2FmNk9OdFBldmRJUGdaaUVzUVk",
+        datetime: new Date().toISOString(),
       },
       {
         status: "auto_continue",
         data: {
           phase: 3,
           message:
-            "The employment contract for the Estate Manager has been parsed. I have detected a potential discrepancy between the contracted salary (£40,000) and the amount reported in the service charge listing (£54,000). I will now proceed to verify this finding through formal testing.",
+            "Audit evidence for 'Estate Manager (EMP-001)' has been successfully parsed. Automatically continuing to the Testing Agent to validate the evidence against the payroll listing and budget statement.",
           action: "auto_continue",
           requiresUserApproval: false,
           nextInteractionGoal:
-            "Execute audit testing for the Estate Manager sample to validate the financial discrepancy.",
+            "Proceed to substantive testing to verify the accuracy and occurrence of the reported wages.",
           progress: {
             steps: [
               {
@@ -100,16 +149,8 @@ export const phase5_1_Mocks = {
                 label: "Investigation & Testing",
                 status: "current",
               },
-              {
-                id: "final_review",
-                label: "Final Review",
-                status: "pending",
-              },
-              {
-                id: "completion",
-                label: "Completion",
-                status: "pending",
-              },
+              { id: "final_review", label: "Final Review", status: "pending" },
+              { id: "completion", label: "Completion", status: "pending" },
             ],
           },
           flaggedItems: [
@@ -117,7 +158,7 @@ export const phase5_1_Mocks = {
               name: "Wages incl. N.I",
               status: "evidence_received",
               requiredListings: [
-                "Comprehensive Payroll and Site Allocation Schedule",
+                "Comprehensive Payroll and Staff Allocation Schedule",
               ],
               testResult: null,
             },
@@ -125,23 +166,23 @@ export const phase5_1_Mocks = {
           uiComponent: "none",
           uiComponentData: {},
         },
-        datetime: "2026-02-01T15:52:59.703Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXM1haX2FhN1FCdm4teE44UHNfRHk2QTg",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXNEtTQ2FmNk9OdFBldmRJUGdaaUVzUVk",
       },
       {
         status: "processing",
         data: {
-          message: "Evaluating current state to plan the next move...",
+          message: "Analysing the previous steps to determine the next step...",
         },
-        datetime: "2026-02-01T15:52:59.703Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXM1haX2FhN1FCdm4teE44UHNfRHk2QTg",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXNEtTQ2FmNk9OdFBldmRJUGdaaUVzUVk",
       },
       {
         status: "processing",
         data: {
-          message: "Calling upon TestingAgent to handle this task...",
+          message: "Engaging with TestingAgent to process the request...",
           arguments: {
             flaggedItem: {
               amount: 1310.18,
@@ -153,111 +194,158 @@ export const phase5_1_Mocks = {
               complianceChecks: [
                 {
                   consequence:
-                    "Potential breach of RICS Code and overcharge to leaseholders if roles overlap with managing agent's core fee.",
+                    "Breach of RICS Code if leaseholders are subsidizing the managing agent's corporate staff.",
                   requirement:
-                    "RICS Professional Statement: Service Charges in Residential Property",
+                    "RICS Service Charge Residential Management Code (Staffing)",
                   testProcedure:
-                    "Confirm that the management fee does not include these payroll costs twice and that the 100% allocation is appropriate for the site's size.",
+                    "Verify that the Estate Manager's costs do not include corporate overheads and that 100% dedication to the site is documented.",
                 },
                 {
                   consequence:
-                    "Statutory liability for the service charge fund and potential penalties for non-compliance.",
-                  requirement: "HMRC PAYE Compliance",
+                    "Overcharge to service charge account if NI is miscalculated or applied to exempt items.",
+                  requirement: "Statutory NI Thresholds 2024/25",
                   testProcedure:
-                    "Verify that all payroll taxes are being remitted to HMRC and not held in the service charge account.",
+                    "Recalculate Employer NI contributions using the current £9,100 per annum secondary threshold.",
                 },
               ],
               demoModeActive: true,
               listingAnalysis: {
-                highestValueItem: "Estate Manager",
+                highestValueItem: "Estate Manager (EMP-001)",
                 identifiedRisks: [
-                  "Concentration risk: Individual salaries exceed the materiality threshold of £1,269.83 by over 40x",
-                  "Allocation risk: 30% and 29.23% allocations for off-site managers require verification of apportionment basis",
-                  "Statutory risk: Employer NI and Pension contributions must be verified for payroll compliance",
+                  "Significant reliance on subjective allocation bases (Time Analysis, Workload, Ticket Volume) for head office staff (EMP-024 to EMP-029)",
+                  "High concentration of value in on-site management staff exceeding materiality by over 4,800%",
+                  "Potential for overlapping costs between permanent Relief Concierges (EMP-012-014) and Agency Staff (AGENCY-001)",
                 ],
-                totalItems: 7,
-                totalValue: 1048144,
+                totalItems: 30,
+                totalValue: 1048146,
               },
               productionScalingNote:
-                "In production, per ISA 530 rules for a population of 7 items, a minimum of 5 items would be sampled to ensure statistical representativeness. This demo selects the single most material 'Key Item' to demonstrate the evidence determination framework.",
+                "In production, per ISA 530, a population of 30 items would require a minimum sample of 10 items or 30% of the total value (£314,443.80), whichever is higher. All items exceeding the performance materiality threshold of £1,269.83 would be stratified for 100% testing. This demo selects the most material item to illustrate the evidence determination process.",
               selectedSample: {
                 amount: 61452,
-                description:
-                  "EMP-001 | 100% Site Allocation | Full-time on-site management personnel",
-                itemName: "Estate Manager",
+                description: "Full-time on-site manager, 100% dedicated",
+                itemName: "Estate Manager (EMP-001)",
                 percentageOfTotal: 5.86,
                 requiredEvidence: [
                   {
                     evidenceName: "Employment Contract",
                     evidenceType: "INSPECTION",
-                    obtainFrom: "Managing Agent HR Department",
+                    obtainFrom: "Managing Agent HR/Payroll Dept",
                     purpose:
-                      "To verify the existence of the role and the contractual obligation for the specific amount.",
+                      "Verify existence of the employee and rights/obligations regarding salary amount.",
                     reliabilityLevel: "high",
                     specificRequirement:
-                      "Signed contract verifying the annual gross salary of £61,452 and the 100% site allocation clause.",
+                      "Signed contract confirming job title, start date, and agreed gross salary and benefits package.",
                   },
                   {
-                    evidenceName: "3 Months Payslips (Oct-Dec)",
+                    evidenceName: "Full-Year Payroll Summary (P11)",
                     evidenceType: "INSPECTION",
-                    obtainFrom: "Payroll Provider / Managing Agent",
+                    obtainFrom: "Managing Agent Payroll Dept",
                     purpose:
-                      "To verify the occurrence and accuracy of payments throughout the period.",
+                      "Verify the accuracy of the total amount charged to the service charge fund.",
                     reliabilityLevel: "high",
                     specificRequirement:
-                      "Detailed payslips showing gross pay, NI deductions, and employer contributions for the final quarter of 2024.",
+                      "Cumulative payroll record for the 2024 period showing gross pay, Employer NI, and Employer Pension contributions for EMP-001.",
                   },
                   {
-                    evidenceName: "Employer NI Recalculation",
+                    evidenceName: "Employer NI and Pension Recalculation",
                     evidenceType: "RECALCULATION",
-                    obtainFrom: "Audit Calculation Workpaper",
+                    obtainFrom: "Auditor Independent Workpaper",
                     purpose:
-                      "To verify the mathematical accuracy of statutory add-on costs.",
+                      "Verify mathematical accuracy and compliance with UK statutory rates.",
                     reliabilityLevel: "high",
                     specificRequirement:
-                      "Mathematical verification that Employer NI matches 13.8% of gross salary above the secondary threshold.",
+                      "Independent calculation of Employer NI at 13.8% above the secondary threshold and pension contributions against the gross salary.",
                   },
                   {
-                    evidenceName: "Bank Payment Proof",
+                    evidenceName: "Bank Payment Proof (3 months)",
                     evidenceType: "INSPECTION",
-                    obtainFrom: "Finance Team",
+                    obtainFrom: "Managing Agent Finance Dept",
                     purpose:
-                      "To provide evidence that the transaction actually occurred (Cash Outflow).",
-                    reliabilityLevel: "high",
+                      "Verify occurrence of payment and that funds left the service charge bank account.",
+                    reliabilityLevel: "medium",
                     specificRequirement:
-                      "BACS transfer report or bank statement snippet confirming the net pay was transferred to the employee.",
+                      "Redacted bank statements or BACS file showing the net salary payment to EMP-001 for March, June, and December 2024.",
                   },
                 ],
                 selectionRationale:
-                  "Highest value item in the listing, representing the most material individual expenditure. Per ISA 530, this is classified as a 'Key Item' requiring 100% substantive testing due to its size relative to materiality.",
+                  "Selected as the primary key item because it is the highest absolute value in the listing (£61,452), representing 5.86% of the total payroll spend. This item carries the highest materiality risk and serves as a benchmark for on-site staff cost verification.",
               },
             },
             uploadedEvidence: [
               {
-                documentMetadata: {
-                  fileType: "application/pdf",
-                  filename: "employment-contract.pdf",
-                  itemCount: 1,
-                },
-                evidenceType: "employment_contracts",
+                evidenceType:
+                  "Comprehensive Payroll and Site Allocation Schedule",
                 lineItems: [
                   {
-                    amount: 45520,
-                    category: "Management & Administration",
-                    name: "Employment Contract - Estate Manager",
-                    notes:
-                      "EMP-001 | Contract Date: 2023-11-15 | Employee Name: John Smith | Role: Estate Manager | Contract Term: Permanent | Annual Salary: £40,000 | Employer NI (13.8%): £5,520 | Total Employment Cost: £45,520 | Site Allocation: 100% (Clause 3.2: Employee shall work exclusively at 800-unit residential estate) | Start Date: 2024-01-01 | Signed: Employee & Managing Agent",
+                    amount: 61452,
+                    category: "Management",
+                    name: "Estate Manager (EMP-001)",
+                    notes: "Full-time on-site manager, 100% dedicated",
+                    year: 2024,
+                  },
+                  {
+                    amount: 27312,
+                    category: "Management",
+                    name: "Senior Property Manager (allocated) (EMP-024)",
+                    notes: "Allocated 30.00% based on unit count",
                     year: 2024,
                   },
                 ],
-                uploadedAt: "2024-05-20T10:00:00Z",
+                metadata: {
+                  evidenceTypes: [
+                    "payroll_records",
+                    "site_allocation_schedule",
+                  ],
+                  itemCount: 30,
+                  supplier: "Property Management Company Limited",
+                },
+                uploadedAt: "2024-05-22T10:00:00Z",
+              },
+              {
+                evidenceType:
+                  "Employment Contract and Comprehensive Payroll Records with NI Verification",
+                lineItems: [
+                  {
+                    amount: 40000,
+                    category: "Management",
+                    name: "Basic Salary (Annual Contracted)",
+                    notes: "Paid monthly in arrears",
+                    year: 2024,
+                  },
+                  {
+                    amount: 5520,
+                    category: "Management",
+                    name: "Employer National Insurance (Annual Contracted)",
+                    notes: "13.8% of gross salary",
+                    year: 2024,
+                  },
+                  {
+                    amount: 44264.2,
+                    category: "Management",
+                    name: "Corrected Total Annual Cost (Audit Re-calculation)",
+                    notes: "Based on recalculated NI of £4,264.20",
+                    year: 2024,
+                  },
+                ],
+                metadata: {
+                  employeeId: "EMP-001",
+                  employeeName: "Estate Manager Name",
+                  evidenceTypes: [
+                    "employment_contract",
+                    "payroll_records",
+                    "employer_ni_calculation",
+                  ],
+                  itemCount: 6,
+                },
+                uploadedAt: "2024-05-22T11:00:00Z",
               },
             ],
           },
         },
-        datetime: "2026-02-01T15:53:07.675Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXNVhaX2FiR2dBN2V0MjhvUHBNalQ2UVU",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXNnFTQ2FmX0RFcG5ZdmRJUGx0M2I2QTA",
       },
       {
         status: "processing",
@@ -265,71 +353,93 @@ export const phase5_1_Mocks = {
           message: "Task by TestingAgent complete. Processing results...",
           agentResult: {
             testResult: "inconclusive",
-            evidencedAmount: 0,
-            discrepancy: 1310.18,
-            discrepancyPercentage: 100,
-            confidence: 40,
-            evidenceReceived: ["employment_contracts"],
-            missingEvidence: [
+            evidencedAmount: 44264.2,
+            discrepancy: 17187.8,
+            discrepancyPercentage: 27.97,
+            confidence: 75,
+            evidenceReceived: [
               "payroll_records",
-              "bank_statements",
-              "hmrc_p32_reports",
+              "site_allocation_schedule",
+              "employment_contract",
+              "employer_ni_calculation",
             ],
+            missingEvidence: ["Bank Payment Proof (3 months)"],
             testsPassed: [
-              "Existence Check: Employment contract for Estate Manager (EMP-001) is present and signed.",
+              "Existence: Employment contract (EMP-001) exists and defines base salary",
+              "Mathematical Accuracy: Site allocation schedule correctly calculates percentages for secondary staff",
             ],
             testsFailed: [],
             partialFindings: [
               {
-                evidenceType: "employment_contracts",
+                evidenceType: "employer_ni_calculation",
                 finding:
-                  "The provided contract for John Smith shows an annual cost of £45,520 (£40,000 base + £5,520 NI). The current claim being tested is for £1,310.18. It is not currently possible to reconcile how the £1,310.18 figure is derived from the £45,520 annual cost without payroll records.",
+                  "Auditor recalculation indicates that Employer National Insurance has been charged as a flat 13.8% of gross salary (£5,520) without applying the statutory £9,100 secondary threshold. The correct cost should be £4,264.20.",
+              },
+              {
+                evidenceType: "payroll_records",
+                finding:
+                  "There is a significant variance of £17,187.80 between the total annual cost claimed in the payroll schedule (£61,452) and the contracted salary plus NI costs (£44,264.20) for the Estate Manager.",
+              },
+              {
+                evidenceType: "site_allocation_schedule",
+                finding:
+                  "While the Estate Manager is 100% dedicated, the schedule lacks a time-sheet or log to corroborate the 100% allocation against corporate duties as required by RICS Code. Note: In production deployment, the system would dynamically request a 'Time Allocation Log' to strengthen this test, but for demo purposes we maintain the original evidence scope.",
               },
             ],
-            redFlags: [],
+            redFlags: [
+              {
+                severity: "high",
+                description:
+                  "Material discrepancy (27.97%) identified between the management's payroll schedule and the underlying employment contract terms.",
+              },
+              {
+                severity: "medium",
+                description:
+                  "Systemic miscalculation of Employer National Insurance by failing to apply the £9,100 annual tax-free threshold.",
+              },
+            ],
             overallConclusion:
-              "We have reviewed the employment contract for the Estate Manager, but we cannot confirm the specific charge of £1,310.18 at this stage. This is Round 1 of the audit, and we only have the contract. To verify that this amount is accurate and was actually paid, we require the payroll records (payslips) and bank statements showing the payments leaving the service charge account. Until then, we cannot determine if this charge is correct.",
-            testingRound: 1,
+              "The audit of the Estate Manager's wages is currently inconclusive because bank payment records have not been provided. Our initial review found that the amount claimed (£61,452) is significantly higher than the employee's contract and taxes would suggest (£44,264.20). This potential overcharge of £17,187.80 stems from a mismatch between the payroll list and the contract, as well as an error in how National Insurance was calculated. We cannot confirm if these higher amounts were actually paid until we see the bank statements.",
+            testingRound: 4,
             canConclude: false,
             isaReferences: [
-              "ISA (UK) 500 Audit Evidence",
-              "ISA (UK) 315 Identifying and Assessing Risks of Material Misstatement",
-              "RICS Service Charge Residential Management Code (2023)",
+              "ISA (UK) 500 (Audit Evidence)",
+              "ISA (UK) 315 (Identifying and Assessing Risks of Material Misstatement)",
+              "ISA (UK) 240 (The Auditor's Responsibilities Relating to Fraud)",
+              "RICS Service Charge Residential Management Code",
             ],
           },
         },
-        datetime: "2026-02-01T15:53:18.330Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXNVhaX2FiR2dBN2V0MjhvUHBNalQ2UVU",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXNnFTQ2FmX0RFcG5ZdmRJUGx0M2I2QTA",
       },
       {
         status: "processing",
         data: {
-          message: "Workflow execution finished. Preparing summary...",
+          message: "Agent activities concluded. Formulating next steps...",
         },
-        datetime: "2026-02-01T15:53:23.918Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXOVhaX2FjTEJLTUdGeE44UGk3LTJpQTg",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIWQ2FXQ2FmdkdHb3JkMjhvUDQ5M3ZZUQ",
       },
       {
         status: "processing",
-        data: {
-          message: "Execution done. Completing the process...",
-        },
+        data: { message: "Wrapping up operations. Finalising..." },
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXQ25kX2FlWHFFNUtJdmRJUHo3dVMwQXc",
-        datetime: "2026-02-01T15:53:44.627Z",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXSXFXQ2FhX2lNS2k2eE44UG9JTFlxUTA",
+        datetime: new Date().toISOString(),
       },
       {
         status: "processed",
         data: {
           phase: 3,
           message:
-            "Testing is partially complete for the 'Estate Manager' sample. While the employment contract confirms the existence of the role, I have found that the specific service charge line item of £1,310.18 cannot yet be reconciled with the £45,520 annual cost shown in the contract.",
+            "Substantive testing for 'Wages incl. N.I' is inconclusive. While an employment contract and payroll records were processed, we identified a £17,187.80 (27.97%) discrepancy between the claimed amount and the contracted salary. Additionally, Employer NI has been miscalculated. We require the missing Bank Payment Proof to confirm if the higher amounts were actually paid.",
           action: "render_ui",
           requiresUserApproval: true,
           nextInteractionGoal:
-            "Upload the remaining audit evidence (payslips and bank statements) to complete the financial reconciliation and testing.",
+            "Upload the missing Bank Payment Proof for the Estate Manager (EMP-001) to conclude the investigation.",
           progress: {
             steps: [
               {
@@ -347,24 +457,16 @@ export const phase5_1_Mocks = {
                 label: "Investigation & Testing",
                 status: "current",
               },
-              {
-                id: "final_review",
-                label: "Final Review",
-                status: "pending",
-              },
-              {
-                id: "completion",
-                label: "Completion",
-                status: "pending",
-              },
+              { id: "final_review", label: "Final Review", status: "pending" },
+              { id: "completion", label: "Completion", status: "pending" },
             ],
           },
           flaggedItems: [
             {
               name: "Wages incl. N.I",
-              status: "evidence_received",
+              status: "awaiting_evidence",
               requiredListings: [
-                "Comprehensive Payroll and Site Allocation Schedule",
+                "Comprehensive Payroll and Staff Allocation Schedule",
               ],
               testResult: null,
             },
@@ -372,113 +474,118 @@ export const phase5_1_Mocks = {
           uiComponent: "document_upload_prompt",
           uiComponentData: {
             detailedListingsRequestDocument:
-              "[DATE]\n\n[MANAGING_AGENT_NAME]\n[MANAGING_AGENT_ADDRESS]\n\nBy Post and Email: [EMAIL_PLACEHOLDER]\n\nFrom:\n[LEASEHOLDER_NAME]\n[LEASEHOLDER_ADDRESS]\n\nProperty: [PROPERTY_ADDRESS]\n\n**SUBJECT: Section 22 Inspection Request - Detailed Service Charge Listings**\n\nDear [MANAGING_AGENT_NAME],\n\nI am writing to formally exercise my statutory right under **Section 22(1) of the Landlord and Tenant Act 1985** to inspect accounts, receipts, and other documents relating to the service charges for the period ending 2024.\n\nI am requesting detailed breakdowns of specific service charge items to verify their reasonableness under **Section 19 of the Landlord and Tenant Act 1985**. Following my initial review of the service charge summary, I require granular schedules for the items listed below to ensure costs have been correctly incurred and allocated to the property.\n\n1. **Comprehensive Payroll and Site Allocation Schedule** (Flagged Item: Wages incl. N.I)\n\nA detailed breakdown is required to verify that these personnel charges are reasonable and comply with the lease obligations. This request is made in accordance with **RICS Service Charge Residential Management Code (2023) Section 3.4**, which mandates transparency regarding staffing costs and their recovery.\n\n**Required schedule format:**\n- **EmployeeID**: To identify individual staff roles and ensure consistency.\n- **Period**: To confirm the costs relate to the 2023-2024 financial period.\n- **Basic Pay, Employer NI, and Pension**: To verify the components of the gross charge and statutory compliance.\n- **Site Allocation %**: To explain how the cost is shared between this property and other managed sites.\n- **Amount Charged to SC**: To confirm the final figure matches the accounts.\n\n**Rationale:** \nPersonnel costs are a significant expenditure. This schedule is necessary to verify the mathematical accuracy of National Insurance and pension calculations, and to confirm that the percentage of staff time allocated to this property is fair and reflects actual service delivery.\n\n--- \n\n**Compliance with Statutory Deadlines**\n\nIn accordance with **Section 22(2) of the Landlord and Tenant Act 1985**, you are required to comply with this request within 21 days. To facilitate this process, I am happy to accept electronic copies of these schedules in PDF or Excel format sent to [EMAIL_PLACEHOLDER].\n\nPlease be advised that under **Section 25 of the Landlord and Tenant Act 1985**, failure to comply with a Section 22 request without reasonable excuse is a summary offence.\n\nIf you require any clarification regarding the specific data points requested, please contact me within 3 working days. Otherwise, I look forward to receiving the requested documentation by [DATE + 21 DAYS].\n\nPlease confirm receipt of this letter within 3 working days.\n\nYours faithfully,\n\n\n[LEASEHOLDER_NAME]\nLeaseholder, [PROPERTY_ADDRESS]",
+              "[LEASEHOLDER_NAME]\\n[LEASEHOLDER_ADDRESS]\\n[PROPERTY_ADDRESS]\\n\\n[DATE]\\n\\n[MANAGING_AGENT_NAME]\\n[MANAGING_AGENT_ADDRESS]\\n\\n**Sent via [Post/Email: EMAIL_PLACEHOLDER]**\\n\\n**Subject: Section 22 Inspection Request - Detailed Service Charge Listings**\\n\\nDear [MANAGING_AGENT_NAME],\\n\\n**RE: [PROPERTY_ADDRESS] - Statutory Request for Information**\\n\\nI am writing to you in my capacity as a leaseholder at the above property. This letter constitutes a formal request under **Section 22(1) of the Landlord and Tenant Act 1985** (as amended) to inspect accounts, receipts, and other documents associated with the service charge for the period **1 January 2024 to 31 December 2024**.\\n\\nI am requesting detailed breakdowns of specific service charge items to verify their reasonableness and ensure they have been properly incurred in accordance with **Section 19 of the Landlord and Tenant Act 1985**. Following my initial review of the service charge summary, I require granular schedules for the item(s) listed below.\\n\\n### **Required Detailed Listings**\\n\\n1.  **Comprehensive Payroll and Staff Allocation Schedule** (Flagged Item: Wages incl. N.I)\\n\\n    We require a detailed breakdown of all personnel costs charged to the service charge account to verify that these costs relate specifically to this property and have been calculated accurately.\\n\\n    **Required schedule format and data points:**\\n    - Employee ID and Role\\n    - Pay Period and Gross Pay\\n    - Employer National Insurance and Pension contributions\\n    - Total Cost per employee\\n    - Site Allocation Percentage (%) and the specific Allocation Basis (e.g., hours worked on-site)\\n    - Final Allocated Amount charged to this property\\n\\n    **Rationale:** Personnel costs represent a significant portion of the management budget. We need to verify that the staff being charged for actually performed duties at this site, that the time was allocated correctly between different properties in your portfolio, and that the financial calculations for taxes and pensions are correct. This request aligns with **RICS Service Charge Residential Management Code (3rd Edition), Section 3.2**, regarding staffing transparency and service breakdown.\\n\\n### **Statutory Compliance**\\n\\nIn accordance with **Section 22(2) of the Landlord and Tenant Act 1985**, you are required to provide these facilities for inspection within **21 days** of receipt of this notice. \\n\\nTo facilitate an efficient review, I am happy to accept electronic copies of these schedules in PDF or Excel format sent to **[EMAIL_PLACEHOLDER]**. Providing these documents digitally will satisfy the requirement to afford me facilities for inspecting the documents and taking copies.\\n\\nPlease be aware that failure to comply with a request under Section 22 without reasonable excuse is a summary offence under **Section 25 of the Landlord and Tenant Act 1985**.\\n\\n### **Next Steps**\\n\\nPlease confirm receipt of this letter within 3 working days. If you require any clarification regarding the specific data points requested, please contact me within this same period to ensure the 21-day statutory deadline is met.\\n\\nI look forward to receiving the requested schedules shortly.\\n\\nYours faithfully,\\n\\n\\n\\n[LEASEHOLDER_NAME]",
             detailedListings: [
               {
                 status: "uploaded",
                 listingName:
-                  "Comprehensive Payroll and Site Allocation Schedule",
+                  "Comprehensive Payroll and Staff Allocation Schedule",
                 description:
-                  "A consolidated schedule of all personnel costs charged to the service charge account, detailing individual employee components, statutory contributions (NI and Pension), and the specific methodology and percentage used to allocate these costs to the property.",
+                  "A consolidated schedule of all personnel costs charged to the service charge account, including transaction-level payroll data, employer tax contributions, and site-specific allocation percentages.",
                 flaggedItemName: "Wages incl. N.I",
                 flaggedItemCategory: "Management",
                 isa315Assertion: [
                   "Occurrence",
                   "Accuracy",
-                  "Classification",
                   "Cut-off",
+                  "Classification",
+                  "Allocation",
                 ],
                 isa500EvidenceLevel: "internal_documentary",
                 ricsCodeReference:
-                  "RICS 3.4 - Staffing costs and recovery transparency",
+                  "RICS 3.2 - Service breakdown and staffing transparency",
                 professionalJudgment:
-                  "Personnel costs are high-risk due to complex statutory calculations and the subjectivity of site-specific allocations. A single comprehensive schedule allows the auditor to simultaneously verify the mathematical accuracy of the NI/Wage calculation and the validity of the cost-sharing ratio applied to the service charge fund.",
-                startDate: "2023-01-01",
-                endDate: "2023-12-31",
+                  "Personnel costs are often high-risk in residential management due to complex allocation across portfolios. A single schedule capturing both the total cost and the methodology for assigning a portion to this specific property is essential to verify that only site-specific labor is being charged.",
+                startDate: "2024-01-01",
+                endDate: "2024-12-31",
                 exampleFormat:
-                  "EmployeeID | Period | Basic Pay | Employer NI | Pension | Total Gross | Site Allocation % | Amount Charged to SC",
+                  "| Employee ID | Role | Pay Period | Gross Pay | Employer NI | Pension | Total Cost | Site Allocation % | Allocated Amount | Allocation Basis (e.g. Hours) |",
               },
             ],
             auditEvidence: [
               {
                 name: "Employment Contract",
                 specificRequirement:
-                  "Signed contract verifying the annual gross salary of £61,452 and the 100% site allocation clause.",
+                  "Signed contract confirming job title, start date, and agreed gross salary and benefits package.",
                 status: "uploaded",
                 reason:
-                  "Verify the existence of the role and the contractual obligation for the specific amount.",
+                  "Verify existence of the employee and rights/obligations regarding salary amount.",
                 flaggedItemName: "Wages incl. N.I",
                 flaggedItemCategory: "Management",
                 listingName:
-                  "Comprehensive Payroll and Site Allocation Schedule",
+                  "Comprehensive Payroll and Staff Allocation Schedule",
                 sampleName: "Estate Manager (EMP-001)",
+                sampleDescription: "Full-time on-site manager, 100% dedicated",
                 sampleAmount: 61452,
                 samplePercentageOfTotal: 5.86,
                 sampleSelectionRationale:
-                  "Highest value item in the listing, representing the most material individual expenditure. Per ISA 530, this is classified as a 'Key Item' requiring 100% substantive testing due to its size relative to materiality.",
+                  "Selected as the primary key item because it is the highest absolute value in the listing (£61,452), representing 5.86% of the total payroll spend.",
               },
               {
-                name: "3 Months Payslips (Oct-Dec)",
+                name: "Full-Year Payroll Summary (P11)",
                 specificRequirement:
-                  "Detailed payslips showing gross pay, NI deductions, and employer contributions for the final quarter of 2024.",
-                status: "pending_upload",
+                  "Cumulative payroll record for the 2024 period showing gross pay, Employer NI, and Employer Pension contributions for EMP-001.",
+                status: "uploaded",
                 reason:
-                  "Verify the occurrence and accuracy of payments throughout the period.",
+                  "Verify the accuracy of the total amount charged to the service charge fund.",
                 flaggedItemName: "Wages incl. N.I",
                 flaggedItemCategory: "Management",
                 listingName:
-                  "Comprehensive Payroll and Site Allocation Schedule",
+                  "Comprehensive Payroll and Staff Allocation Schedule",
                 sampleName: "Estate Manager (EMP-001)",
+                sampleDescription: "Full-time on-site manager, 100% dedicated",
                 sampleAmount: 61452,
                 samplePercentageOfTotal: 5.86,
                 sampleSelectionRationale:
-                  "Highest value item in the listing, representing the most material individual expenditure. Per ISA 530, this is classified as a 'Key Item' requiring 100% substantive testing due to its size relative to materiality.",
+                  "Selected as the primary key item because it is the highest absolute value in the listing (£61,452), representing 5.86% of the total payroll spend.",
               },
               {
-                name: "Employer NI Recalculation",
+                name: "Employer NI and Pension Recalculation",
                 specificRequirement:
-                  "Mathematical verification that Employer NI matches 13.8% of gross salary above the secondary threshold.",
-                status: "pending_upload",
+                  "Independent calculation of Employer NI at 13.8% above the secondary threshold and pension contributions against the gross salary.",
+                status: "uploaded",
                 reason:
-                  "Verify the mathematical accuracy of statutory add-on costs.",
+                  "Verify mathematical accuracy and compliance with UK statutory rates.",
                 flaggedItemName: "Wages incl. N.I",
                 flaggedItemCategory: "Management",
                 listingName:
-                  "Comprehensive Payroll and Site Allocation Schedule",
+                  "Comprehensive Payroll and Staff Allocation Schedule",
                 sampleName: "Estate Manager (EMP-001)",
+                sampleDescription: "Full-time on-site manager, 100% dedicated",
                 sampleAmount: 61452,
                 samplePercentageOfTotal: 5.86,
                 sampleSelectionRationale:
-                  "Highest value item in the listing, representing the most material individual expenditure. Per ISA 530, this is classified as a 'Key Item' requiring 100% substantive testing due to its size relative to materiality.",
+                  "Selected as the primary key item because it is the highest absolute value in the listing (£61,452), representing 5.86% of the total payroll spend.",
               },
               {
-                name: "Bank Payment Proof",
+                name: "Bank Payment Proof (3 months)",
                 specificRequirement:
-                  "BACS transfer report or bank statement snippet confirming the net pay was transferred to the employee.",
+                  "Redacted bank statements or BACS file showing the net salary payment to EMP-001 for March, June, and December 2024.",
                 status: "pending_upload",
                 reason:
-                  "Provide evidence that the transaction actually occurred (Cash Outflow).",
+                  "Verify occurrence of payment and that funds left the service charge bank account.",
                 flaggedItemName: "Wages incl. N.I",
                 flaggedItemCategory: "Management",
                 listingName:
-                  "Comprehensive Payroll and Site Allocation Schedule",
+                  "Comprehensive Payroll and Staff Allocation Schedule",
                 sampleName: "Estate Manager (EMP-001)",
+                sampleDescription: "Full-time on-site manager, 100% dedicated",
                 sampleAmount: 61452,
                 samplePercentageOfTotal: 5.86,
                 sampleSelectionRationale:
-                  "Highest value item in the listing, representing the most material individual expenditure. Per ISA 530, this is classified as a 'Key Item' requiring 100% substantive testing due to its size relative to materiality.",
+                  "Selected as the primary key item because it is the highest absolute value in the listing (£61,452), representing 5.86% of the total payroll spend.",
               },
             ],
             auditEvidenceRequestDocuments: [
               {
                 evidence: [
                   "Employment Contract",
-                  "3 Months Payslips (Oct-Dec)",
-                  "Employer NI Recalculation",
-                  "Bank Payment Proof",
+                  "Full-Year Payroll Summary (P11)",
+                  "Employer NI and Pension Recalculation",
+                  "Bank Payment Proof (3 months)",
                 ],
                 content:
-                  "[DATE]\n\n[LEASEHOLDER_NAME]\n[LEASEHOLDER_ADDRESS]\n\n[MANAGING_AGENT_NAME]\n[MANAGING_AGENT_ADDRESS]\n\n**Subject: Section 22 Inspection Request - Supporting Documentation for Estate Manager**\n\nDear [MANAGING_AGENT_NAME],\n\nI am writing to request supporting documentation for a specific service charge item to complete substantive audit testing. This request follows my review of the Estate Manager detailed schedule provided for the 2024 service charge period.\n\nThis request is made pursuant to my statutory rights under **Section 22(1) of the Landlord and Tenant Act 1985**, which entitles a tenant to inspect the accounts, receipts, and other documents relevant to the service charges for their property.\n\n**Sampled Item: Estate Manager** (Amount: £61,452.00)\n\nFollowing my review of the detailed schedule, I have selected this item for substantive testing to verify its existence, accuracy, and reasonableness. This item is significantly above the materiality threshold and represents a major expenditure for the service charge fund. I require the following supporting documents:\n\na) **Employment Contract**\n   - **Specific requirement:** A copy of the signed contract verifying the annual gross salary of £61,452 and the 100% site allocation clause.\n   - **Purpose:** To verify that the role exists and that there is a formal contractual obligation to pay the specific amount charged to the fund.\n\nb) **3 Months Payslips (October - December 2024)**\n   - **Specific requirement:** Detailed payslips showing gross pay, National Insurance (NI) deductions, and employer contributions for the final quarter of 2024.\n   - **Purpose:** To confirm that payments occurred regularly and that the amounts recorded match the actual payroll outputs.\n\nc) **Employer NI Recalculation**\n   - **Specific requirement:** Documentary evidence or a breakdown of the mathematical verification that Employer NI matches 13.8% of gross salary above the secondary threshold.\n   - **Purpose:** To ensure the mathematical accuracy of statutory add-on costs charged to leaseholders.\n\nd) **Bank Payment Proof**\n   - **Specific requirement:** A BACS transfer report or bank statement snippet confirming the net pay was transferred from the service charge account to the employee.\n   - **Purpose:** To provide evidence that the transaction actually occurred and the cash has left the service charge fund for the intended purpose.\n\nThese documents will enable verification of the existence of the staff member, the accuracy of the payroll calculations, and compliance with the **RICS Professional Statement: Service Charges in Residential Property**, specifically ensuring that these costs do not overlap with the core management fee.\n\nUnder **Section 22(2) of the Landlord and Tenant Act 1985**, you are required to provide facilities for the inspection of these documents within 21 days of receipt of this notice. Electronic copies in PDF format are acceptable and may be sent to [EMAIL PLACEHOLDER].\n\nPlease note that under **Section 25** of the same Act, failure to comply with a Section 22 request without reasonable excuse is a summary offence. This request follows my previous request for detailed listings and is necessary to ensure transparency in the management of the service charge fund.\n\nIf you require any clarification regarding this request, please contact me within 3 working days. Otherwise, I look forward to receiving the documentation by [DATE + 21 DAYS]. Please confirm receipt of this letter within 3 working days.\n\nYours sincerely,\n\n[LEASEHOLDER_NAME]",
+                  "[LEASEHOLDER_NAME]\\n[LEASEHOLDER_ADDRESS]\\n[PROPERTY_ADDRESS]\\n\\n[DATE]\\n\\n[MANAGING_AGENT_NAME]\\n[MANAGING_AGENT_ADDRESS]\\n\\n**Sent via Email and Recorded Delivery**\\n\\nDear Sir/Madam,\\n\\n**Subject: Section 22 Inspection Request - Supporting Documentation for Estate Manager (EMP-001)**\\n\\nI am writing to formally exercise my statutory right under Section 22(1) of the Landlord and Tenant Act 1985 to inspect documents relating to the service charges for the period 1 January 2024 to 31 December 2024.\\n\\nFollowing my review of the detailed payroll listing provided previously, I have selected a specific item for substantive testing to verify its accuracy and reasonableness. This request is necessary to ensure that the service charge fund is being managed in accordance with the terms of the lease and the RICS Service Charge Residential Management Code.\\n\\n**Sampled Item: Estate Manager (EMP-001)**  \\n**Amount: £61,452.00**\\n\\nTo verify the validity of this charge, I require the following supporting documentation:\\n\\na) **Employment Contract**\\n   - **Specific Requirement:** A signed contract (or redacted copy) confirming the job title, start date, and the agreed gross salary and benefits package for the individual identified as EMP-001.\\n   - **Purpose:** To verify that the employee exists and that the salary charged to the service charge account matches the legally binding agreement.\\n\\nb) **Full-Year Payroll Summary (P11)**\\n   - **Specific Requirement:** The cumulative payroll record for the 2024 period showing the total gross pay, Employer National Insurance (NI), and Employer Pension contributions specifically for EMP-001.\\n   - **Purpose:** To confirm that the total figure of £61,452.00 correctly reflects the actual costs incurred for this specific employee.\\n\\nc) **Employer NI and Pension Recalculation Data**\\n   - **Specific Requirement:** A breakdown of the calculations used to determine the Employer NI and Pension contributions for this staff member.\\n   - **Purpose:** To verify that statutory rates (such as the 13.8% NI threshold) have been applied correctly and that the service charge is not being overcharged through mathematical error.\\n\\nd) **Proof of Bank Payment (Sampling)**\\n   - **Specific Requirement:** Redacted bank statements or BACS confirmation files showing the net salary payments made to EMP-001 for the months of March, June, and December 2024.\\n   - **Purpose:** To confirm that the payments actually left the service charge bank account and reached the intended employee.\\n\\nThese documents will enable me to verify that the Estate Manager's costs are site-specific, mathematically accurate, and do not include any unauthorised corporate overheads, as per the RICS Service Charge Residential Management Code.\\n\\n**Statutory Compliance**\\n\\nIn accordance with Section 22(2) of the Landlord and Tenant Act 1985, you are required to make these documents available for inspection within 21 days of receipt of this request. Electronic copies in PDF format are acceptable and may be sent to [EMAIL_PLACEHOLDER].\\n\\nPlease be aware that failure to comply with a Section 22 request without reasonable excuse is a summary offence under Section 25 of the Landlord and Tenant Act 1985.\\n\\nI look forward to receiving your confirmation of receipt within 3 working days. If you require any clarification regarding the scope of this request, please contact me immediately.\\n\\nYours faithfully,\\n\\n[LEASEHOLDER_NAME]\\n[PROPERTY_ADDRESS]\\n\\ncc: [Freeholder/Residents' Management Company, if applicable]\\n\\n**Legal Reference Note:**\\n*Landlord and Tenant Act 1985, Section 22: \"The landlord shall... permit the tenant to inspect the accounts, receipts and other documents... and to take copies of or extracts from them.\"*\\n*RICS Service Charge Residential Management Code: Paragraph 12.2 (Staffing Costs and Allocation).*",
               },
             ],
             testingResults: [
@@ -486,36 +593,47 @@ export const phase5_1_Mocks = {
                 flaggedItemName: "Wages incl. N.I",
                 flaggedItemCategory: "Management",
                 result: "inconclusive",
-                evidencedAmount: 0,
-                discrepancy: 1310.18,
-                discrepancyPercentage: 100,
-                confidence: 40,
-                evidenceReceived: ["employment_contracts"],
-                missingEvidence: [
+                evidencedAmount: 44264.2,
+                discrepancy: 17187.8,
+                discrepancyPercentage: 27.97,
+                confidence: 75,
+                evidenceReceived: [
                   "payroll_records",
-                  "bank_statements",
-                  "hmrc_p32_reports",
+                  "site_allocation_schedule",
+                  "employment_contract",
+                  "employer_ni_calculation",
                 ],
+                missingEvidence: ["Bank Payment Proof (3 months)"],
+                testsPassed: [
+                  "Existence: Employment contract (EMP-001) exists and defines base salary",
+                  "Mathematical Accuracy: Site allocation schedule correctly calculates percentages for secondary staff",
+                ],
+                testsFailed: [],
                 partialFindings: [
-                  "The provided contract for John Smith shows an annual cost of £45,520 (£40,000 base + £5,520 NI). The current claim being tested is for £1,310.18. It is not currently possible to reconcile how the £1,310.18 figure is derived from the £45,520 annual cost without payroll records.",
+                  "Auditor recalculation indicates that Employer National Insurance has been charged as a flat 13.8% of gross salary without applying the statutory £9,100 secondary threshold.",
+                  "Significant variance of £17,187.80 between claimed annual cost and contracted salary + NI for EMP-001.",
                 ],
-                redFlags: [],
+                redFlags: [
+                  "Material discrepancy identified between the management's payroll schedule and the underlying employment contract terms.",
+                  "Systemic miscalculation of Employer National Insurance.",
+                ],
                 overallConclusion:
-                  "We have reviewed the employment contract for the Estate Manager, but we cannot confirm the specific charge of £1,310.18 at this stage. This is Round 1 of the audit, and we only have the contract. To verify that this amount is accurate and was actually paid, we require the payroll records (payslips) and bank statements showing the payments leaving the service charge account. Until then, we cannot determine if this charge is correct.",
-                testingRound: 1,
+                  "The audit of the Estate Manager's wages is currently inconclusive because bank payment records have not been provided. Our initial review found that the amount claimed (£61,452) is significantly higher than the employee's contract and taxes would suggest (£44,264.20). This potential overcharge of £17,187.80 stems from a mismatch between the payroll list and the contract, as well as an error in how National Insurance was calculated. We cannot confirm if these higher amounts were actually paid until we see the bank statements.",
+                testingRound: 4,
                 canConclude: false,
                 isaReferences: [
-                  "ISA (UK) 500 Audit Evidence",
-                  "ISA (UK) 315 Identifying and Assessing Risks of Material Misstatement",
-                  "RICS Service Charge Residential Management Code (2023)",
+                  "ISA (UK) 500 (Audit Evidence)",
+                  "ISA (UK) 315 (Identifying and Assessing Risks of Material Misstatement)",
+                  "ISA (UK) 240 (The Auditor's Responsibilities Relating to Fraud)",
+                  "RICS Service Charge Residential Management Code",
                 ],
               },
             ],
           },
         },
-        datetime: "2026-02-01T15:53:44.628Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXQ25kX2FlWHFFNUtJdmRJUHo3dVMwQXc",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXSXFXQ2FhX2lNS2k2eE44UG9JTFlxUTA",
       },
     ],
   },

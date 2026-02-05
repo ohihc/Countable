@@ -8,17 +8,17 @@ export const phase2Mocks = {
           message:
             "Assessing the workflow to identify the next required agent...",
         },
-        datetime: "2026-02-01T14:36:46.562Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXSDJKX2FjU3FIS080bnNFUGxJMl8yUVE",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXSHFPQ2FmUGNFLTdldmRJUGtmRFZ1QTA",
       },
       {
         status: "processing",
         data: {
-          message: "Handing over to PlanningAgent to proceed...",
+          message: "Engaging with PlanningAgent to process the request...",
           arguments: {
             currency: "GBP",
-            documentType: "ServiceChargeStatement",
+            documentType: "Service Charge Budget Statement 2024",
             lineItems: [
               {
                 amount: 1310.18,
@@ -32,18 +32,14 @@ export const phase2Mocks = {
               },
               {
                 amount: 0,
-                category: "Other",
+                category: "Management",
                 description:
                   "Office / Concierge Space Service Charge Contribution",
               },
-              {
-                amount: 17.2,
-                category: "Other",
-                description: "Training",
-              },
+              { amount: 17.2, category: "Management", description: "Training" },
               {
                 amount: 15.92,
-                category: "Other",
+                category: "Management",
                 description: "Uniforms",
               },
               {
@@ -65,6 +61,11 @@ export const phase2Mocks = {
                 amount: 4.97,
                 category: "Utilities",
                 description: "Water (Common Areas)",
+              },
+              {
+                amount: 0,
+                category: "Maintenance",
+                description: "CONTRACTS, MAINTENANCE AND SERVICES",
               },
               {
                 amount: 46.95,
@@ -113,7 +114,7 @@ export const phase2Mocks = {
               },
               {
                 amount: 2.4,
-                category: "Other",
+                category: "Maintenance",
                 description:
                   "Estate Vehicle Leasing (incl. Maintenance & Insurance)",
               },
@@ -198,7 +199,7 @@ export const phase2Mocks = {
               },
               {
                 amount: 6,
-                category: "Other",
+                category: "Cleaning",
                 description: "Refuse Removal Costs",
               },
               {
@@ -218,7 +219,7 @@ export const phase2Mocks = {
               },
               {
                 amount: 2.16,
-                category: "Other",
+                category: "Management",
                 description: "Travel Plan Costs",
               },
               {
@@ -262,14 +263,10 @@ export const phase2Mocks = {
                 category: "Other",
                 description: "Golden Thread Documentation",
               },
-              {
-                amount: 7.2,
-                category: "Maintenance",
-                description: "Safety Report",
-              },
+              { amount: 7.2, category: "Other", description: "Safety Report" },
               {
                 amount: 52.11,
-                category: "Maintenance",
+                category: "Other",
                 description: "Safety Report Case",
               },
               {
@@ -294,7 +291,7 @@ export const phase2Mocks = {
               },
               {
                 amount: 12.03,
-                category: "Maintenance",
+                category: "Management",
                 description: "Health and Safety Statutory Inspections",
               },
               {
@@ -307,23 +304,19 @@ export const phase2Mocks = {
                 category: "Management",
                 description: "Management Fee",
               },
-              {
-                amount: 132.99,
-                category: "Other",
-                description: "Reserves",
-              },
+              { amount: 132.99, category: "Other", description: "Reserves" },
             ],
             totalAmount: 6046.82,
           },
         },
-        datetime: "2026-02-01T14:36:56.195Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXQ1dWX2FkeldKb0RObnNFUHRKV1B1UVE",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXNUtPQ2FaUDdJZHVYa2RVUGlZZURrQWM",
       },
       {
         status: "processing",
         data: {
-          message: "PlanningAgent is done. Evaluating the findings...",
+          message: "PlanningAgent has completed. Analysing the results...",
           agentResult: {
             threshold: 1269.8321999999998,
             thresholdPercentage: 0.21,
@@ -339,66 +332,62 @@ export const phase2Mocks = {
             requiredListings: [
               {
                 listingName:
-                  "Comprehensive Payroll and Site Allocation Schedule",
+                  "Comprehensive Payroll and Staff Allocation Schedule",
                 description:
-                  "A consolidated schedule of all personnel costs charged to the service charge account, detailing individual employee components, statutory contributions (NI and Pension), and the specific methodology and percentage used to allocate these costs to the property.",
+                  "A consolidated schedule of all personnel costs charged to the service charge account, including transaction-level payroll data, employer tax contributions, and site-specific allocation percentages.",
                 flaggedItemName: "Wages incl. N.I",
                 flaggedItemCategory: "Management",
                 rationale: {
                   isa315Assertion: [
                     "Occurrence",
                     "Accuracy",
-                    "Classification",
                     "Cut-off",
+                    "Classification",
+                    "Allocation",
                   ],
                   isa500EvidenceLevel: "internal_documentary",
                   ricsCodeReference:
-                    "RICS 3.4 - Staffing costs and recovery transparency",
+                    "RICS 3.2 - Service breakdown and staffing transparency",
                   professionalJudgment:
-                    "Personnel costs are high-risk due to complex statutory calculations and the subjectivity of site-specific allocations. A single comprehensive schedule allows the auditor to simultaneously verify the mathematical accuracy of the NI/Wage calculation and the validity of the cost-sharing ratio applied to the service charge fund.",
+                    "Personnel costs are often high-risk in residential management due to complex allocation across portfolios. A single schedule capturing both the total cost and the methodology for assigning a portion to this specific property is essential to verify that only site-specific labor is being charged.",
                 },
-                timeframe: {
-                  startDate: "2023-01-01",
-                  endDate: "2023-12-31",
-                },
+                timeframe: { startDate: "2023-01-01", endDate: "2023-12-31" },
                 exampleFormat:
-                  "EmployeeID | Period | Basic Pay | Employer NI | Pension | Total Gross | Site Allocation % | Amount Charged to SC",
+                  "| Employee ID | Role | Pay Period | Gross Pay | Employer NI | Pension | Total Cost | Site Allocation % | Allocated Amount | Allocation Basis (e.g. Hours) |",
                 productionScalingNote:
-                  "In a production deployment, this integrated schedule would be split into three specialized listings: (1) A Payroll Transaction Ledger for individual pay components, (2) A Staff Allocation Matrix mapped to timesheets or contracts to verify the classification assertion, and (3) An HMRC RTI Reconciliation schedule to ensure the completeness of statutory deductions.",
+                  "In a production environment, this request would be decomposed into three distinct listings: 1) Anonymized Payroll Transaction Ledger (for Accuracy), 2) Staffing Allocation Matrix (for Allocation/RICS compliance), and 3) A Statutory Contribution Reconciliation (for NI/Pension verification).",
               },
             ],
             productionScalingNote:
-              "In a production deployment, each flagged item would trigger multiple granular listings. For staffing, this includes separating raw payroll data from allocation workpapers and statutory filings. This ensures that testing for 'Accuracy' (payroll calculations) is separated from testing for 'Classification' (site-specific allocation methodology), allowing for more targeted sampling and higher audit quality.",
+              "The system identifies flagged items and consolidates audit requirements into comprehensive schedules during the demo. In full production, these are split into specialized granular listings mapped to specific sub-ledgers (e.g., separating payroll transactions from the allocation logic documents) to facilitate automated reconciliation and bulk sampling across multiple properties.",
           },
         },
-        datetime: "2026-02-01T14:37:05.356Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXQ1dWX2FkeldKb0RObnNFUHRKV1B1UVE",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXNUtPQ2FaUDdJZHVYa2RVUGlZZURrQWM",
       },
       {
         status: "processing",
         data: {
-          message: "Workflow execution finished. Preparing summary...",
+          message: "Agent activities concluded. Formulating next steps...",
         },
-        datetime: "2026-02-01T14:37:10.608Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXRjJWX2FhYkFPTHlhdmRJUGpmaXl3UVU",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXOGFPQ2FZX3RQUEdHbnNFUGdyU2RxUWM",
       },
       {
         status: "processing",
-        data: {
-          message: "Wrapping up operations. Finalising...",
-        },
+        data: { message: "Processing complete. Finalising..." },
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXSG1WX2FkVEpIUGpya2RVUDNaaTYwUVk",
-        datetime: "2026-02-01T14:37:16.920Z",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXLXFPQ2FadjVLcE95a2RVUHBOU05vUU0",
+        datetime: new Date().toISOString(),
       },
       {
         status: "processed",
         data: {
           phase: 2,
           message:
-            "Risk assessment complete. I have identified 'Wages incl. N.I' as a flagged item requiring further investigation based on the calculated materiality threshold.",
+            "Risk assessment complete. 'Wages incl. N.I' (GBP 1,310.18) has exceeded the materiality threshold of GBP 1,269.83 and requires a detailed listing for investigation.",
           action: "render_ui",
           requiresUserApproval: true,
           nextInteractionGoal:
@@ -410,36 +399,34 @@ export const phase2Mocks = {
                 label: "Data Extraction",
                 status: "completed",
               },
-              {
-                id: "assessment",
-                label: "Risk Assessment",
-                status: "current",
-              },
+              { id: "assessment", label: "Risk Assessment", status: "current" },
               {
                 id: "investigation",
                 label: "Investigation & Testing",
                 status: "pending",
               },
-              {
-                id: "final_review",
-                label: "Final Review",
-                status: "pending",
-              },
-              {
-                id: "completion",
-                label: "Completion",
-                status: "pending",
-              },
+              { id: "final_review", label: "Final Review", status: "pending" },
+              { id: "completion", label: "Completion", status: "pending" },
             ],
           },
+          flaggedItems: [
+            {
+              name: "Wages incl. N.I",
+              status: "awaiting_listing",
+              requiredListings: [
+                "Comprehensive Payroll and Staff Allocation Schedule",
+              ],
+              testResult: null,
+            },
+          ],
           uiComponent: "threshold_violation_report",
           uiComponentData: {
             summary:
-              "Risk assessment identified 1 item exceeding the materiality threshold of £1,269.83.",
+              "The automated risk assessment identified one significant violation of the materiality threshold requiring further investigation.",
             thresholdAmount: 1269.8322,
             threshold: 0.21,
             thresholdRationale:
-              "Management fees are particularly sensitive to leaseholders who focus on this component as representing the managing agent's margin. Per RICS Code best practice, management fees should not exceed 15% of total charges, making smaller variations significant to user decisions.",
+              "Management fees are particularly sensitive to leaseholders (primary users) who focus on this component as representing the managing agent's margin. Per RICS Code best practice, management fees should not exceed 15% of total charges, making smaller variations significant to user decisions.",
             violations: [
               {
                 category: "Management",
@@ -450,25 +437,35 @@ export const phase2Mocks = {
             detailedListings: [
               {
                 listingName:
-                  "Comprehensive Payroll and Site Allocation Schedule",
+                  "Comprehensive Payroll and Staff Allocation Schedule",
                 description:
-                  "A consolidated schedule of all personnel costs charged to the service charge account, detailing individual employee components, statutory contributions (NI and Pension), and the specific methodology and percentage used to allocate these costs to the property.",
+                  "A consolidated schedule of all personnel costs charged to the service charge account, including transaction-level payroll data, employer tax contributions, and site-specific allocation percentages.",
                 flaggedItemName: "Wages incl. N.I",
                 flaggedItemCategory: "Management",
                 rationale:
-                  "Personnel costs are high-risk due to complex statutory calculations and the subjectivity of site-specific allocations. A single comprehensive schedule allows the auditor to simultaneously verify the mathematical accuracy of the NI/Wage calculation and the validity of the cost-sharing ratio applied to the service charge fund.",
+                  "Personnel costs are often high-risk in residential management due to complex allocation across portfolios. A single schedule capturing both the total cost and the methodology for assigning a portion to this specific property is essential to verify that only site-specific labor is being charged.",
+                isa315Assertion: [
+                  "Occurrence",
+                  "Accuracy",
+                  "Cut-off",
+                  "Classification",
+                  "Allocation",
+                ],
+                isa500EvidenceLevel: "internal_documentary",
+                ricsCodeReference:
+                  "RICS 3.2 - Service breakdown and staffing transparency",
                 timeframe: "2023-01-01 to 2023-12-31",
                 exampleFormat:
-                  "EmployeeID | Period | Basic Pay | Employer NI | Pension | Total Gross | Site Allocation % | Amount Charged to SC",
+                  "| Employee ID | Role | Pay Period | Gross Pay | Employer NI | Pension | Total Cost | Site Allocation % | Allocated Amount | Allocation Basis (e.g. Hours) |",
               },
             ],
             productionScalingNote:
-              "In a production deployment, each flagged item would trigger multiple granular listings. For staffing, this includes separating raw payroll data from allocation workpapers and statutory filings.",
+              "The system identifies flagged items and consolidates audit requirements into comprehensive schedules during the demo. In full production, these are split into specialized granular listings mapped to specific sub-ledgers (e.g., separating payroll transactions from the allocation logic documents) to facilitate automated reconciliation and bulk sampling across multiple properties.",
           },
         },
-        datetime: "2026-02-01T14:37:16.924Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXSG1WX2FkVEpIUGpya2RVUDNaaTYwUVk",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXLXFPQ2FadjVLcE95a2RVUHBOU05vUU0",
       },
     ],
   },

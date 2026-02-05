@@ -1,24 +1,8 @@
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 
 import { logger } from "firebase-functions";
-import {
-  StartAuditDTO,
-  StreamResponseDTO,
-  ResponseType,
-  AgentType,
-} from "@repo/shared-types";
-
 import { getConfig } from "./config/environment";
-import { OrchestratorAgent as Orchestrator } from "./agents/orchestrator";
-import { OrchestratorAgent } from "./agents/orchestrator-agent";
-import { AgentContext, AgentExecResult } from "./types/internal.types";
-import { checkRateLimit } from "./middleware/rate-limiter";
-import { logTelemetry } from "./middleware/telemetry";
-import { GeminiInteractionService } from "./config/gemini-service";
-import {
-  DocumentParserAgent,
-  DocumentParserOutput,
-} from "./agents/document-parser";
+import { parseDocument } from "./agents/document-parser";
 import { getInteraction, orchestrate } from "./orchestrator";
 import {
   phase1Mocks,
@@ -67,8 +51,6 @@ export const healthCheck = onCall(
         config: {
           environment: config.environment,
           projectId: config.projectId,
-          geminiRouterModel: config.geminiRouterModel,
-          geminiParserModel: config.geminiParserModel,
           hasApiKey: !!config.geminiApiKey,
           apiKeyPrefix: config.geminiApiKey.substring(0, 8) + "...",
         },
@@ -82,7 +64,6 @@ export const healthCheck = onCall(
     }
   },
 );
-
 
 export const audit = onCall(
   {
@@ -128,25 +109,25 @@ export const auditMock = onCall(
       case undefined:
         mockData = phase1Mocks;
         break;
-      case "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXSDJKX2FjU3FIS080bnNFUGxJMl8yUVE":
+      case "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXSHFPQ2FmUGNFLTdldmRJUGtmRFZ1QTA":
         mockData = phase2Mocks;
         break;
-      case "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXSG1WX2FkVEpIUGpya2RVUDNaaTYwUVk":
+      case "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXLXFPQ2FadjVLcE95a2RVUHBOU05vUU0":
         mockData = phase3Mocks;
         break;
-      case "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXN0dwX2FiZUZJS0t2eE44UG1vUG84QVU":
+      case "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXSGFTQ2FjbkVBZk9Ra2RVUDA1ZlprUWM":
         mockData = phase4Mocks;
         break;
-      case "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXRzNSX2FjMk5GTnFYMjhvUDhmQ1prUWs":
+      case "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXczZTQ2FhZWxLdEhqbnNFUHVfYVJ3UWs":
         mockData = phase5_1_Mocks;
         break;
-      case "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXQ25kX2FlWHFFNUtJdmRJUHo3dVMwQXc":
+      case "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXSXFXQ2FhX2lNS2k2eE44UG9JTFlxUTA":
         mockData = phase5_2_Mocks;
         break;
-      case "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXUEhoX2FZNlVIWXVXMjhvUDdfWGw4UVk":
-        mockData = phase5_3_Mocks;
-        break;
-      case "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXRW5sX2FhS05FZHFYMjhvUDhmQ1prUWs":
+      // case "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXUEhoX2FZNlVIWXVXMjhvUDdfWGw4UVk":
+      //   mockData = phase5_3_Mocks;
+      //   break;
+      case "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXa0tpQ2FaaUVNdm45eE44UC01UFkwUVk":
         mockData = phase6Mocks;
         break;
     }
@@ -159,12 +140,7 @@ export const auditMock = onCall(
       for (const event of mockData.result.events) {
         const random = Math.floor(Math.random() * (3 - 1 + 1) + 1);
         console.log(`Sending mock event after ${random}s delay...`);
-        await new Promise((resolve) =>
-          setTimeout(
-            resolve,
-            random * 1000,
-          ),
-        );
+        await new Promise((resolve) => setTimeout(resolve, random * 1000));
         response?.sendChunk(event);
       }
     }
@@ -185,5 +161,18 @@ export const interaction = onCall(
 
     const data = await getInteraction(interactionId);
     return data;
+  },
+);
+
+export const test = onCall(
+  {
+    timeoutSeconds: 540, // 9 minutes max
+    memory: "1GiB",
+    region: "us-central1",
+    cors: true,
+  },
+  async (request) => {
+    const agentResult = await parseDocument(request.data);
+    return agentResult;
   },
 );

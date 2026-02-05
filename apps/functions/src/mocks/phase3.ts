@@ -7,14 +7,14 @@ export const phase3Mocks = {
         data: {
           message: "Analysing the previous steps to determine the next step...",
         },
-        datetime: "2026-02-01T15:01:29.789Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXSG1WX2FkVEpIUGpya2RVUDNaaTYwUVk",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXLXFPQ2FadjVLcE95a2RVUHBOU05vUU0",
       },
       {
         status: "processing",
         data: {
-          message: "Handing over to DocumentAgent to proceed...",
+          message: "Calling upon DocumentAgent to handle this task...",
           arguments: {
             auditEvidenceDetailsMetadata: {
               complianceChecks: [],
@@ -22,123 +22,113 @@ export const phase3Mocks = {
               listingAnalysis: {
                 highestValueItem: "Wages incl. N.I",
                 identifiedRisks: [
-                  "Exceeds materiality threshold",
-                  "Subjectivity of site-specific allocations",
+                  "High-risk area due to complex allocation across portfolios.",
                 ],
-                totalItems: 57,
+                totalItems: 58,
                 totalValue: 6046.82,
               },
               productionScalingNote:
-                "In a production deployment, each flagged item would trigger multiple granular listings. For staffing, this includes separating raw payroll data from allocation workpapers and statutory filings.",
+                "The system identifies flagged items and consolidates audit requirements into comprehensive schedules during the demo. In full production, these are split into specialized granular listings mapped to specific sub-ledgers.",
               selectedSample: {
                 amount: 1310.18,
-                description: "Wages incl. N.I",
+                description: "Personnel costs including National Insurance.",
                 itemName: "Wages incl. N.I",
-                percentageOfTotal: 21.66,
+                percentageOfTotal: 21.67,
                 requiredEvidence: [],
                 selectionRationale:
-                  "Item exceeds the calculated materiality threshold of £1,269.83.",
+                  "Exceeds materiality threshold and represents a sensitive cost category per RICS best practices.",
               },
             },
             detailedListingMetadata: {
               productionScalingNote:
-                "In a production deployment, each flagged item would trigger multiple granular listings. For staffing, this includes separating raw payroll data from allocation workpapers and statutory filings.",
+                "In a production environment, this request would be decomposed into three distinct listings: 1) Anonymized Payroll Transaction Ledger (for Accuracy), 2) Staffing Allocation Matrix (for Allocation/RICS compliance), and 3) A Statutory Contribution Reconciliation (for NI/Pension verification).",
               requiredListings: [
                 {
                   description:
-                    "A consolidated schedule of all personnel costs charged to the service charge account, detailing individual employee components, statutory contributions (NI and Pension), and the specific methodology and percentage used to allocate these costs to the property.",
+                    "A consolidated schedule of all personnel costs charged to the service charge account, including transaction-level payroll data, employer tax contributions, and site-specific allocation percentages.",
                   exampleFormat:
-                    "EmployeeID | Period | Basic Pay | Employer NI | Pension | Total Gross | Site Allocation % | Amount Charged to SC",
+                    "| Employee ID | Role | Pay Period | Gross Pay | Employer NI | Pension | Total Cost | Site Allocation % | Allocated Amount | Allocation Basis (e.g. Hours) |",
                   flaggedItemCategory: "Management",
                   flaggedItemName: "Wages incl. N.I",
                   listingName:
-                    "Comprehensive Payroll and Site Allocation Schedule",
+                    "Comprehensive Payroll and Staff Allocation Schedule",
                   productionScalingNote:
-                    "In a production deployment, this integrated schedule would be split into three specialized listings: (1) A Payroll Transaction Ledger for individual pay components, (2) A Staff Allocation Matrix mapped to timesheets or contracts to verify the classification assertion, and (3) An HMRC RTI Reconciliation schedule to ensure the completeness of statutory deductions.",
+                    "In a production environment, this request would be decomposed into three distinct listings.",
                   rationale: {
                     isa315Assertion: [
                       "Occurrence",
                       "Accuracy",
-                      "Classification",
                       "Cut-off",
+                      "Classification",
+                      "Allocation",
                     ],
                     isa500EvidenceLevel: "internal_documentary",
                     professionalJudgment:
-                      "Personnel costs are high-risk due to complex statutory calculations and the subjectivity of site-specific allocations. A single comprehensive schedule allows the auditor to simultaneously verify the mathematical accuracy of the NI/Wage calculation and the validity of the cost-sharing ratio applied to the service charge fund.",
+                      "Personnel costs are often high-risk in residential management due to complex allocation across portfolios. A single schedule capturing both the total cost and the methodology for assigning a portion to this specific property is essential to verify that only site-specific labor is being charged.",
                     ricsCodeReference:
-                      "RICS 3.4 - Staffing costs and recovery transparency",
+                      "RICS 3.2 - Service breakdown and staffing transparency",
                   },
-                  timeframe: {
-                    endDate: "2023-12-31",
-                    startDate: "2023-01-01",
-                  },
+                  timeframe: { endDate: "2023-12-31", startDate: "2023-01-01" },
                 },
               ],
             },
             items: [
               {
-                documentType: "detailed_listing",
-                item: "Comprehensive Payroll and Site Allocation Schedule",
-                timeframe: {
-                  endDate: "2023-12-31",
-                  startDate: "2023-01-01",
-                },
+                documentType: "detailed listing",
+                item: "Comprehensive Payroll and Staff Allocation Schedule",
+                timeframe: { endDate: "2023-12-31", startDate: "2023-01-01" },
               },
             ],
             requestType: "detailed_listing",
             serviceChargeDetails: {
-              materialityThreshold: 1269.8322,
-              period: "2024",
+              materialityThreshold: 1269.83,
+              period: "2024-01-01 to 2024-12-31",
               totalCharges: 6046.82,
             },
           },
         },
-        datetime: "2026-02-01T15:01:36.359Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXMFdwX2FaZm5KOWlJeE44UDRadVI0QVU",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXQktTQ2FiM1JCdEg2N004UHJwZkQyUUU",
       },
       {
         status: "processing",
         data: {
-          message: "DocumentAgent finished. Reviewing the output...",
+          message: "DocumentAgent is done. Evaluating the findings...",
           agentResult: {
-            fileName: "Section_22_Request_Detailed_Listings_2024.json",
+            fileName: "Section_22_Inspection_Request_Detailed_Listings.md",
             fileContent:
-              "[DATE]\n\n[MANAGING_AGENT_NAME]\n[MANAGING_AGENT_ADDRESS]\n\nBy Post and Email: [EMAIL_PLACEHOLDER]\n\nFrom:\n[LEASEHOLDER_NAME]\n[LEASEHOLDER_ADDRESS]\n\nProperty: [PROPERTY_ADDRESS]\n\n**SUBJECT: Section 22 Inspection Request - Detailed Service Charge Listings**\n\nDear [MANAGING_AGENT_NAME],\n\nI am writing to formally exercise my statutory right under **Section 22(1) of the Landlord and Tenant Act 1985** to inspect accounts, receipts, and other documents relating to the service charges for the period ending 2024.\n\nI am requesting detailed breakdowns of specific service charge items to verify their reasonableness under **Section 19 of the Landlord and Tenant Act 1985**. Following my initial review of the service charge summary, I require granular schedules for the items listed below to ensure costs have been correctly incurred and allocated to the property.\n\n1. **Comprehensive Payroll and Site Allocation Schedule** (Flagged Item: Wages incl. N.I)\n\nA detailed breakdown is required to verify that these personnel charges are reasonable and comply with the lease obligations. This request is made in accordance with **RICS Service Charge Residential Management Code (2023) Section 3.4**, which mandates transparency regarding staffing costs and their recovery.\n\n**Required schedule format:**\n- **EmployeeID**: To identify individual staff roles and ensure consistency.\n- **Period**: To confirm the costs relate to the 2023-2024 financial period.\n- **Basic Pay, Employer NI, and Pension**: To verify the components of the gross charge and statutory compliance.\n- **Site Allocation %**: To explain how the cost is shared between this property and other managed sites.\n- **Amount Charged to SC**: To confirm the final figure matches the accounts.\n\n**Rationale:** \nPersonnel costs are a significant expenditure. This schedule is necessary to verify the mathematical accuracy of National Insurance and pension calculations, and to confirm that the percentage of staff time allocated to this property is fair and reflects actual service delivery.\n\n--- \n\n**Compliance with Statutory Deadlines**\n\nIn accordance with **Section 22(2) of the Landlord and Tenant Act 1985**, you are required to comply with this request within 21 days. To facilitate this process, I am happy to accept electronic copies of these schedules in PDF or Excel format sent to [EMAIL_PLACEHOLDER].\n\nPlease be advised that under **Section 25 of the Landlord and Tenant Act 1985**, failure to comply with a Section 22 request without reasonable excuse is a summary offence.\n\nIf you require any clarification regarding the specific data points requested, please contact me within 3 working days. Otherwise, I look forward to receiving the requested documentation by [DATE + 21 DAYS].\n\nPlease confirm receipt of this letter within 3 working days.\n\nYours faithfully,\n\n\n[LEASEHOLDER_NAME]\nLeaseholder, [PROPERTY_ADDRESS]",
+              "[LEASEHOLDER_NAME]\n[LEASEHOLDER_ADDRESS]\n[PROPERTY_ADDRESS]\n\n[DATE]\n\n[MANAGING_AGENT_NAME]\n[MANAGING_AGENT_ADDRESS]\n\n**Sent via [Post/Email: EMAIL_PLACEHOLDER]**\n\n**Subject: Section 22 Inspection Request - Detailed Service Charge Listings**\n\nDear [MANAGING_AGENT_NAME],\n\n**RE: [PROPERTY_ADDRESS] - Statutory Request for Information**\n\nI am writing to you in my capacity as a leaseholder at the above property. This letter constitutes a formal request under **Section 22(1) of the Landlord and Tenant Act 1985** (as amended) to inspect accounts, receipts, and other documents associated with the service charge for the period **1 January 2024 to 31 December 2024**.\n\nI am requesting detailed breakdowns of specific service charge items to verify their reasonableness and ensure they have been properly incurred in accordance with **Section 19 of the Landlord and Tenant Act 1985**. Following my initial review of the service charge summary, I require granular schedules for the item(s) listed below.\n\n### **Required Detailed Listings**\n\n1.  **Comprehensive Payroll and Staff Allocation Schedule** (Flagged Item: Wages incl. N.I)\n\n    We require a detailed breakdown of all personnel costs charged to the service charge account to verify that these costs relate specifically to this property and have been calculated accurately.\n\n    **Required schedule format and data points:**\n    - Employee ID and Role\n    - Pay Period and Gross Pay\n    - Employer National Insurance and Pension contributions\n    - Total Cost per employee\n    - Site Allocation Percentage (%) and the specific Allocation Basis (e.g., hours worked on-site)\n    - Final Allocated Amount charged to this property\n\n    **Rationale:** Personnel costs represent a significant portion of the management budget. We need to verify that the staff being charged for actually performed duties at this site, that the time was allocated correctly between different properties in your portfolio, and that the financial calculations for taxes and pensions are correct. This request aligns with **RICS Service Charge Residential Management Code (3rd Edition), Section 3.2**, regarding staffing transparency and service breakdown.\n\n### **Statutory Compliance**\n\nIn accordance with **Section 22(2) of the Landlord and Tenant Act 1985**, you are required to provide these facilities for inspection within **21 days** of receipt of this notice. \n\nTo facilitate an efficient review, I am happy to accept electronic copies of these schedules in PDF or Excel format sent to **[EMAIL_PLACEHOLDER]**. Providing these documents digitally will satisfy the requirement to afford me facilities for inspecting the documents and taking copies.\n\nPlease be aware that failure to comply with a request under Section 22 without reasonable excuse is a summary offence under **Section 25 of the Landlord and Tenant Act 1985**.\n\n### **Next Steps**\n\nPlease confirm receipt of this letter within 3 working days. If you require any clarification regarding the specific data points requested, please contact me within this same period to ensure the 21-day statutory deadline is met.\n\nI look forward to receiving the requested schedules shortly.\n\nYours faithfully,\n\n\n\n[LEASEHOLDER_NAME]",
           },
         },
-        datetime: "2026-02-01T15:01:47.520Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXMFdwX2FaZm5KOWlJeE44UDRadVI0QVU",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXQktTQ2FiM1JCdEg2N004UHJwZkQyUUU",
       },
       {
         status: "processing",
-        data: {
-          message: "Workflow execution finished. Preparing summary...",
-        },
-        datetime: "2026-02-01T15:01:53.100Z",
+        data: { message: "All tasks completed. Compiling the path forward..." },
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXNG1wX2FjYXJLYmJNbnNFUHhaM2NnQWM",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXRUtTQ2FZSGNOT3p4N004UDFZS1c2QUU",
       },
       {
         status: "processing",
-        data: {
-          message: "All steps finished. Finalising output...",
-        },
+        data: { message: "Wrapping up operations. Finalising..." },
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXN0dwX2FiZUZJS0t2eE44UG1vUG84QVU",
-        datetime: "2026-02-01T15:02:02.880Z",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXSGFTQ2FjbkVBZk9Ra2RVUDA1ZlprUWM",
+        datetime: new Date().toISOString(),
       },
       {
         status: "processed",
         data: {
           phase: 3,
           message:
-            "I have identified the formal audit requirements and generated the statutory document requests. Please upload the 'Comprehensive Payroll and Site Allocation Schedule' to continue the investigation into the flagged personnel costs.",
+            "A formal Section 22 Inspection Request has been generated to obtain the required detailed listing for payroll. Please review the request letter and upload the 'Comprehensive Payroll and Staff Allocation Schedule' once received from the managing agent.",
           action: "render_ui",
           requiresUserApproval: true,
           nextInteractionGoal:
-            "Upload the detailed listing for 'Wages incl. N.I' for further verification.",
+            "Upload the requested detailed listing to proceed with the audit investigation.",
           progress: {
             steps: [
               {
@@ -156,16 +146,8 @@ export const phase3Mocks = {
                 label: "Investigation & Testing",
                 status: "current",
               },
-              {
-                id: "final_review",
-                label: "Final Review",
-                status: "pending",
-              },
-              {
-                id: "completion",
-                label: "Completion",
-                status: "pending",
-              },
+              { id: "final_review", label: "Final Review", status: "pending" },
+              { id: "completion", label: "Completion", status: "pending" },
             ],
           },
           flaggedItems: [
@@ -173,7 +155,7 @@ export const phase3Mocks = {
               name: "Wages incl. N.I",
               status: "awaiting_listing",
               requiredListings: [
-                "Comprehensive Payroll and Site Allocation Schedule",
+                "Comprehensive Payroll and Staff Allocation Schedule",
               ],
               testResult: null,
             },
@@ -181,31 +163,32 @@ export const phase3Mocks = {
           uiComponent: "document_upload_prompt",
           uiComponentData: {
             detailedListingsRequestDocument:
-              "[DATE]\n\n[MANAGING_AGENT_NAME]\n[MANAGING_AGENT_ADDRESS]\n\nBy Post and Email: [EMAIL_PLACEHOLDER]\n\nFrom:\n[LEASEHOLDER_NAME]\n[LEASEHOLDER_ADDRESS]\n\nProperty: [PROPERTY_ADDRESS]\n\n**SUBJECT: Section 22 Inspection Request - Detailed Service Charge Listings**\n\nDear [MANAGING_AGENT_NAME],\n\nI am writing to formally exercise my statutory right under **Section 22(1) of the Landlord and Tenant Act 1985** to inspect accounts, receipts, and other documents relating to the service charges for the period ending 2024.\n\nI am requesting detailed breakdowns of specific service charge items to verify their reasonableness under **Section 19 of the Landlord and Tenant Act 1985**. Following my initial review of the service charge summary, I require granular schedules for the items listed below to ensure costs have been correctly incurred and allocated to the property.\n\n1. **Comprehensive Payroll and Site Allocation Schedule** (Flagged Item: Wages incl. N.I)\n\nA detailed breakdown is required to verify that these personnel charges are reasonable and comply with the lease obligations. This request is made in accordance with **RICS Service Charge Residential Management Code (2023) Section 3.4**, which mandates transparency regarding staffing costs and their recovery.\n\n**Required schedule format:**\n- **EmployeeID**: To identify individual staff roles and ensure consistency.\n- **Period**: To confirm the costs relate to the 2023-2024 financial period.\n- **Basic Pay, Employer NI, and Pension**: To verify the components of the gross charge and statutory compliance.\n- **Site Allocation %**: To explain how the cost is shared between this property and other managed sites.\n- **Amount Charged to SC**: To confirm the final figure matches the accounts.\n\n**Rationale:** \nPersonnel costs are a significant expenditure. This schedule is necessary to verify the mathematical accuracy of National Insurance and pension calculations, and to confirm that the percentage of staff time allocated to this property is fair and reflects actual service delivery.\n\n--- \n\n**Compliance with Statutory Deadlines**\n\nIn accordance with **Section 22(2) of the Landlord and Tenant Act 1985**, you are required to comply with this request within 21 days. To facilitate this process, I am happy to accept electronic copies of these schedules in PDF or Excel format sent to [EMAIL_PLACEHOLDER].\n\nPlease be advised that under **Section 25 of the Landlord and Tenant Act 1985**, failure to comply with a Section 22 request without reasonable excuse is a summary offence.\n\nIf you require any clarification regarding the specific data points requested, please contact me within 3 working days. Otherwise, I look forward to receiving the requested documentation by [DATE + 21 DAYS].\n\nPlease confirm receipt of this letter within 3 working days.\n\nYours faithfully,\n\n\n[LEASEHOLDER_NAME]\nLeaseholder, [PROPERTY_ADDRESS]",
+              "[LEASEHOLDER_NAME]\n[LEASEHOLDER_ADDRESS]\n[PROPERTY_ADDRESS]\n\n[DATE]\n\n[MANAGING_AGENT_NAME]\n[MANAGING_AGENT_ADDRESS]\n\n**Sent via [Post/Email: EMAIL_PLACEHOLDER]**\n\n**Subject: Section 22 Inspection Request - Detailed Service Charge Listings**\n\nDear [MANAGING_AGENT_NAME],\n\n**RE: [PROPERTY_ADDRESS] - Statutory Request for Information**\n\nI am writing to you in my capacity as a leaseholder at the above property. This letter constitutes a formal request under **Section 22(1) of the Landlord and Tenant Act 1985** (as amended) to inspect accounts, receipts, and other documents associated with the service charge for the period **1 January 2024 to 31 December 2024**.\n\nI am requesting detailed breakdowns of specific service charge items to verify their reasonableness and ensure they have been properly incurred in accordance with **Section 19 of the Landlord and Tenant Act 1985**. Following my initial review of the service charge summary, I require granular schedules for the item(s) listed below.\n\n### **Required Detailed Listings**\n\n1.  **Comprehensive Payroll and Staff Allocation Schedule** (Flagged Item: Wages incl. N.I)\n\n    We require a detailed breakdown of all personnel costs charged to the service charge account to verify that these costs relate specifically to this property and have been calculated accurately.\n\n    **Required schedule format and data points:**\n    - Employee ID and Role\n    - Pay Period and Gross Pay\n    - Employer National Insurance and Pension contributions\n    - Total Cost per employee\n    - Site Allocation Percentage (%) and the specific Allocation Basis (e.g., hours worked on-site)\n    - Final Allocated Amount charged to this property\n\n    **Rationale:** Personnel costs represent a significant portion of the management budget. We need to verify that the staff being charged for actually performed duties at this site, that the time was allocated correctly between different properties in your portfolio, and that the financial calculations for taxes and pensions are correct. This request aligns with **RICS Service Charge Residential Management Code (3rd Edition), Section 3.2**, regarding staffing transparency and service breakdown.\n\n### **Statutory Compliance**\n\nIn accordance with **Section 22(2) of the Landlord and Tenant Act 1985**, you are required to provide these facilities for inspection within **21 days** of receipt of this notice. \n\nTo facilitate an efficient review, I am happy to accept electronic copies of these schedules in PDF or Excel format sent to **[EMAIL_PLACEHOLDER]**. Providing these documents digitally will satisfy the requirement to afford me facilities for inspecting the documents and taking copies.\n\nPlease be aware that failure to comply with a request under Section 22 without reasonable excuse is a summary offence under **Section 25 of the Landlord and Tenant Act 1985**.\n\n### **Next Steps**\n\nPlease confirm receipt of this letter within 3 working days. If you require any clarification regarding the specific data points requested, please contact me within this same period to ensure the 21-day statutory deadline is met.\n\nI look forward to receiving the requested schedules shortly.\n\nYours faithfully,\n\n\n\n[LEASEHOLDER_NAME]",
             detailedListings: [
               {
                 status: "pending_upload",
                 listingName:
-                  "Comprehensive Payroll and Site Allocation Schedule",
+                  "Comprehensive Payroll and Staff Allocation Schedule",
                 description:
-                  "A consolidated schedule of all personnel costs charged to the service charge account, detailing individual employee components, statutory contributions (NI and Pension), and the specific methodology and percentage used to allocate these costs to the property.",
+                  "A consolidated schedule of all personnel costs charged to the service charge account, including transaction-level payroll data, employer tax contributions, and site-specific allocation percentages.",
                 flaggedItemName: "Wages incl. N.I",
                 flaggedItemCategory: "Management",
                 isa315Assertion: [
                   "Occurrence",
                   "Accuracy",
-                  "Classification",
                   "Cut-off",
+                  "Classification",
+                  "Allocation",
                 ],
                 isa500EvidenceLevel: "internal_documentary",
                 ricsCodeReference:
-                  "RICS 3.4 - Staffing costs and recovery transparency",
+                  "RICS 3.2 - Service breakdown and staffing transparency",
                 professionalJudgment:
-                  "Personnel costs are high-risk due to complex statutory calculations and the subjectivity of site-specific allocations. A single comprehensive schedule allows the auditor to simultaneously verify the mathematical accuracy of the NI/Wage calculation and the validity of the cost-sharing ratio applied to the service charge fund.",
+                  "Personnel costs are often high-risk in residential management due to complex allocation across portfolios. A single schedule capturing both the total cost and the methodology for assigning a portion to this specific property is essential to verify that only site-specific labor is being charged.",
                 startDate: "2023-01-01",
                 endDate: "2023-12-31",
                 exampleFormat:
-                  "EmployeeID | Period | Basic Pay | Employer NI | Pension | Total Gross | Site Allocation % | Amount Charged to SC",
+                  "| Employee ID | Role | Pay Period | Gross Pay | Employer NI | Pension | Total Cost | Site Allocation % | Allocated Amount | Allocation Basis (e.g. Hours) |",
               },
             ],
             auditEvidence: [],
@@ -213,9 +196,9 @@ export const phase3Mocks = {
             testingResults: [],
           },
         },
-        datetime: "2026-02-01T15:02:02.880Z",
+        datetime: new Date().toISOString(),
         interactionId:
-          "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXN0dwX2FiZUZJS0t2eE44UG1vUG84QVU",
+          "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXSGFTQ2FjbkVBZk9Ra2RVUDA1ZlprUWM",
       },
     ],
   },
