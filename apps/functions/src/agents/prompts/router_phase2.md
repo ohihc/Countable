@@ -119,6 +119,7 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
 - `uiComponentData`: you MUST strictly follow this specific schema for the data payload:
   ```json
   {
+    "_componentType": "parsed_data_review", // REQUIRED discriminator field
     "documentType": "string", // Document type from DocumentParser result
     "currency": "string", // Currency from DocumentParser result (default: "GBP")
     "totalAmount": number, // Total amount from DocumentParser result
@@ -166,6 +167,7 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
 - `uiComponentData`: you MUST strictly follow this specific schema for the data payload:
   ```json
   {
+    "_componentType": "threshold_violation_report", // REQUIRED discriminator field
     "summary": "string", // Summary of the planning result. If passed, state success. If failed, summarize violations.
     "thresholdAmount": "number", // Calculated threshold limit
     "threshold": "number", // Threshold percentage used
@@ -244,6 +246,7 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
 - `uiComponentData`: you MUST strictly follow this specific schema for the data payload:
   ```json
   {
+      "_componentType": "document_upload_prompt", // REQUIRED discriminator field
       "detailedListingsRequestDocument": "string", // CRITICAL: Copy FULL text VERBATIM from DocumentAgent. DO NOT summary or TRUNCATE.
       "detailedListings": [
         {
@@ -332,6 +335,7 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
   - _Schema_:
     ```json
     {
+        "_componentType": "testing_results_review", // REQUIRED discriminator field
         "testingResults": [
           {
             "flaggedItemName": "string",
@@ -378,6 +382,7 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
   - _Schema_:
     ```json
   {
+      "_componentType": "document_upload_prompt", // REQUIRED discriminator field
       "detailedListingsRequestDocument": "string", // CRITICAL: Copy FULL text VERBATIM from DocumentAgent. DO NOT summary or TRUNCATE.
       "detailedListings": [
         {
@@ -472,7 +477,57 @@ Analyze the **Last Tool Name** and its **Output Data** to determine the response
 - `action`: "render_ui"
 - `requiresUserApproval`: **true** (Final review)
 - `uiComponent`: "final_report"
-- `uiComponentData`: CRITICAL: map the entire response from ReportAgent to this field.
+- `uiComponentData`: **CRITICAL - You MUST include the `_componentType` discriminator field AND all required fields listed below.**
+  
+  **REQUIRED DISCRIMINATOR**:
+  - `_componentType`: Must be set to `"final_report"` (literal string)
+  
+  **REQUIRED FIELDS - Copy from ReportAgent output**:
+  
+  **Executive Summary** (all required):
+  - `overallSummary` (string)
+  - `overallOpinion` (enum: "overcharges_identified" | "charges_justified" | "insufficient_evidence" | "mixed_results")
+  - `totalClaimedAmount` (number)
+  - `totalEvidencedAmount` (number)
+  - `totalDiscrepancy` (number)
+  - `discrepancyPercentage` (number)
+  - `potentialSavings` (number)
+  - `confidenceLevel` (number)
+  - `keyFindings` (array of strings)
+  - `recommendedAction` (enum: "escalate_to_tribunal" | "challenge_specific_items" | "request_additional_evidence" | "accept_charges")
+  
+  **Detailed Findings** (all required):
+  - `itemsInvestigated` (array of objects with: itemName, category, claimedAmount, evidencedAmount, discrepancy, testResult, evidenceQuality, confidence, findings, marketMedian, marketOpinion, varianceVsMarket, evidenceReceived, missingEvidence, redFlags, isaReferences, ricsCodeViolations, itemRecommendation, actionRequired)
+  - `itemsNotTested` (optional array of objects with: itemName, category, amount, reason, marketComparison)
+  
+  **Market Analysis** (all required):
+  - `marketOverallPosition` (enum: "competitive" | "reasonable" | "expensive" | "severely_overpriced")
+  - `marketTotalVariance` (number)
+  - `marketItemsAboveMarket` (number)
+  - `marketItemsWithinMarket` (number)
+  - `marketItemsBelowMarket` (number)
+  - `marketKeyComparisons` (array of strings)
+  - `marketComparisonsSummary` (string)
+  
+  **Methodology** (all required):
+  - `methodologyStandards` (array of strings)
+  - `materialityThreshold` (number)
+  - `samplingApproach` (string)
+  - `evidenceHierarchy` (string)
+  
+  **Action Plan** (all required):
+  - `actionPlanSteps` (array of objects with: action, priority, timeline)
+  - `escalationGuidance` (string)
+  
+  **Appendices** (all required):
+  - `glossary` (array of objects with: term, definition)
+  - `references` (array of strings)
+  
+  **Metadata** (all required):
+  - `reportGeneratedDate` (string)
+  - `auditPeriodStart` (string)
+  - `auditPeriodEnd` (string)
+  - `propertyAddress` (string)
 
 <!-- </logic> -->
 

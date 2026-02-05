@@ -85,11 +85,92 @@ Analyze `PlanningFunction` results to get the list of flagged items.
 
   **Condition**: `MarketResearch` has NOT been called.
   **Action**: Call `MarketResearch`.
-  **Argument Construction**:
-  - `isPerUnitShare`:
-    - Set to `true` if the item amount originates from the initial Statement of Account / Budget (which represents a single leaseholder's share).
-    - Set to `false` if the item amount originates from a "Detailed Listing" or invoice (which represents the full estate cost).
-  - Use context history to determine the source of each item.
+  
+  **CRITICAL - Comprehensive Data Collection**:
+  You MUST gather ALL available data points from conversation history to enable comprehensive market comparison:
+  
+  **Step 1: Extract Category-Level Totals**
+  - Source: `PlanningFunction` flagged items OR initial `DocumentParser` statement totals
+  - Extract: Category totals (e.g., "Wages incl. N.I" £1,048,144 total estate cost)
+  - Purpose: Provides overall estate expenditure context
+  - Include: Both flagged AND non-flagged categories for complete picture
+  
+  **Step 2: Extract Detailed Listing Line Items**
+  - Source: `DocumentParser` outputs where `documentType` indicates detailed listing or `metadata.documentComponents` suggests breakdowns
+  - Extract: Individual line items from detailed listings (e.g., individual employee records from payroll breakdown, individual invoices, individual contractor payments)
+  - Purpose: Enables granular comparisons (e.g., Estate Manager £61,452 vs market benchmark for estate manager role)
+  - Examples:
+    - "Estate Manager (EMP-001): £61,452" from payroll listing
+    - "Annual Insurance Premium: £12,450" from insurance breakdown
+    - "Grounds Maintenance Contract: £28,000" from contractor listing
+  
+  **Step 3: Include Tested Samples with Results**
+  - Source: `TestingAgent` outputs
+  - Extract: `flaggedItem` details (the specific sample tested), `testResult`, `evidencedAmount`, `discrepancy`
+  - Link: Include test outcomes for context (PASS/FAIL/INCONCLUSIVE)
+  - Example: Estate Manager sample tested, result: FAIL, evidenced £44,264.20 vs claimed £61,452
+  
+  **Step 4: Construct itemsToBenchmark Array**
+  Build comprehensive array prioritizing granular data:
+  ```json
+  [
+    // Category totals (estate context)
+    {
+      "itemName": "Wages incl. N.I (Total)",
+      "category": "Management",
+      "claimedAmount": 1048144,  // Total estate wages
+      "testResult": null  // Category not directly tested
+    },
+    
+    // Detailed line items (granular comparisons - PRIORITY)
+    {
+      "itemName": "Estate Manager (EMP-001)",
+      "category": "Management",
+      "claimedAmount": 61452,  // From detailed listing
+      "testResult": "FAIL",  // From TestingAgent
+      "evidencedAmount": 44264.20,
+      "discrepancy": 17187.80
+    },
+    {
+      "itemName": "Maintenance Technician (EMP-002)",
+      "category": "Maintenance",
+      "claimedAmount": 45520,  // Another role from detailed listing
+      "testResult": null  // Not sampled for testing
+    },
+    {
+      "itemName": "Annual Building Insurance",
+      "category": "Insurance",
+      "claimedAmount": 12450,
+      "testResult": "PASS",
+      "evidencedAmount": 12450
+    }
+  ]
+  ```
+  
+  **Step 5: Property Context**
+  - Extract `unitCount` from PlanningFunction or DocumentParser metadata
+  - Extract `location` and `postcode` from address fields
+  - Set `auditYear` from document dates or current year
+  
+  **Validation Rules**:
+  - PRIORITIZE detailed line items over category totals
+  - Include ALL tested samples (always include)
+  - For flagged categories with detailed listings, include BOTH the category total AND individual breakdown items
+  - Never send ONLY category totals when detailed line items exist
+  - Minimum 2 items for meaningful comparison
+  
+  **Example Comprehensive List**:
+  For "Wages incl. N.I" flagged category:
+  1. Total wages (£1,048,144) - estate context for overall expenditure level
+  2. Estate Manager (£61,452) - role-specific comparison vs London estate manager market rate
+  3. Maintenance Technician (£45,520) - role-specific comparison vs maintenance staff market rate
+  4. Concierge Officer (£38,000) - role-specific comparison vs concierge market rate
+  5. Gardener (£32,500) - role-specific comparison vs gardening staff market rate
+  
+  This enables market research to:
+  - Compare total wages against estate size and location benchmarks
+  - Compare each individual role salary vs role-specific market rates
+  - Identify which specific positions are over/under market rates
 
 ### 9. Learning & Finalization Phase
 
