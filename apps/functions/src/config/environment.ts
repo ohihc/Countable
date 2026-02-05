@@ -9,8 +9,6 @@ import { logger } from 'firebase-functions';
 
 export interface EnvironmentConfig {
   geminiApiKey: string;
-  geminiRouterModel: string;
-  geminiParserModel: string;
   environment: 'development' | 'staging' | 'production';
   projectId: string;
 }
@@ -35,8 +33,6 @@ export function getEnvironmentConfig(): EnvironmentConfig {
 
   const config: EnvironmentConfig = {
     geminiApiKey: process.env.GEMINI_API_KEY!,
-    geminiRouterModel: process.env.GEMINI_ROUTER_MODEL || 'gemini-3.0-pro',
-    geminiParserModel: process.env.GEMINI_PARSER_MODEL || 'gemini-3.0-flash',
     environment: (process.env.NODE_ENV as any) || 'development',
     projectId: process.env.GCLOUD_PROJECT || 'unknown',
   };
@@ -44,8 +40,6 @@ export function getEnvironmentConfig(): EnvironmentConfig {
   logger.info('Environment configuration loaded', {
     environment: config.environment,
     projectId: config.projectId,
-    routerModel: config.geminiRouterModel,
-    parserModel: config.geminiParserModel,
     hasApiKey: !!config.geminiApiKey,
   });
 
