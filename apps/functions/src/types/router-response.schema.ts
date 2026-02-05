@@ -296,9 +296,6 @@ export const MarketResearchDtoSchema = z.object({
           "Category (e.g., Management & Administration, Concierge Services)",
         ),
       claimedAmount: z.number().describe("Amount claimed in service charge"),
-      isPerUnitShare: z
-        .boolean()
-        .describe("True if claimedAmount is a per-unit share, false if it is the total estate cost"),
       evidencedAmount: z
         .number()
         .optional()
@@ -431,9 +428,10 @@ export const UIRouterResponseSchema = z.object({
       "none",
     ])
     .describe("Type of UI component to render"),
-  uiComponentData: z
-    .record(z.string(), z.any())
-    .describe("Data for the UI component"),
+  uiComponentData: z.record(z.string(), z.any()).describe(
+    "Component-specific data structured according to uiComponent type. " +
+    "Router Phase 2 must populate ALL required fields as specified in router_phase2.md for each component type."
+  ),
 });
 
 export type RouterResponse = z.infer<typeof RouterResponseSchema>;
