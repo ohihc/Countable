@@ -8,10 +8,12 @@ import { Link, useLocation } from "react-router";
 import logo from "../../assets/countable-logo-light.svg";
 import { Footer } from "./footer";
 import { HistoryMenu } from "./history-menu";
+import { usePageTracking } from "../../hooks/useAnalytics";
 
 export const Layout = () => {
   const location = useLocation();
   const showRecentHistory = useMediaQuery("(min-width:600px)");
+  usePageTracking();
 
   return (
     <Box

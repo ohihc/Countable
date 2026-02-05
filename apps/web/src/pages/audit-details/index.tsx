@@ -31,7 +31,7 @@ export const AuditDetailPage = () => {
   } = useAuditSession(sessionId);
   const { callFunctionStream } = useFirebaseFunction();
   const [isAuditing, setIsAuditing] = useState(false);
-  const [latestMessage, setLatestMessage] = useState<string>("");
+  const [, setLatestMessage] = useState<string>("");
   const showFullAuditSteps = useMediaQuery("(min-width:800px)");
 
   const [isAuditLogOpen, setIsAuditLogOpen] = useState(false);

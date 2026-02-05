@@ -63,3 +63,6 @@ tmp/
 
 # Documentation
 docs/
+
+# Firebase
+.firebase/

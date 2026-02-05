@@ -1,5 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getFunctions, connectFunctionsEmulator } from "firebase/functions";
+import { getAnalytics, isSupported } from "firebase/analytics";
 
 // Your Firebase configuration
 const firebaseConfig = {
@@ -18,6 +19,11 @@ export const app = initializeApp(firebaseConfig);
 
 // Initialize Functions (us-central1 region)
 export const functions = getFunctions(app, "us-central1");
+
+// Initialize Analytics (with browser support check)
+export const analytics = isSupported().then((yes) =>
+  yes ? getAnalytics(app) : null,
+);
 
 // Connect to Functions emulator in development
 if (import.meta.env.DEV) {

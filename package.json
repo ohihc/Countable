@@ -5,7 +5,14 @@
   "author": "ohihc",
   "license": "ISC",
   "scripts": {
-    "turbo": "turbo run"
+    "turbo": "turbo run",
+    "build": "turbo run build",
+    "build:web": "turbo run build --filter=@repo/web --ui=tui",
+    "build:functions": "turbo run build --filter=@repo/functions",
+    "deploy": "npm run build && firebase deploy",
+    "deploy:hosting": "npm run build:web && firebase deploy --only hosting",
+    "deploy:functions": "npm run build:functions && firebase deploy --only functions",
+    "emulate": "firebase emulators:start"
   },
   "devDependencies": {
     "turbo": "^2.7.4"

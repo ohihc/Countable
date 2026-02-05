@@ -6,8 +6,6 @@ import Button from "@mui/material/Button";
 import Divider from "@mui/material/Divider";
 import UploadFileTwoToneIcon from "@mui/icons-material/UploadFileTwoTone";
 import Grid from "@mui/material/Grid";
-import CopyAllIcon from "@mui/icons-material/CopyAll";
-import IconButton from "@mui/material/IconButton";
 import Chip from "@mui/material/Chip";
 import Stepper from "@mui/material/Stepper";
 import Step from "@mui/material/Step";
