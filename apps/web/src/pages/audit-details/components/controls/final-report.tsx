@@ -79,7 +79,7 @@ const ReportTemplates = [
     ],
   },
   {
-    tabLabel: "Detailed Findings",
+    tabLabel: "Audit Findings",
     contentKey: "detailedFindings",
     contents: [
       {
