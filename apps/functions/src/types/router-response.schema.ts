@@ -1,5 +1,4 @@
-import { messaging } from "firebase-admin";
-import { file, z } from "zod";
+import { z } from "zod";
 import {
   PlanningAgentOutputSchema,
   RequiredListingSchema,
@@ -320,9 +319,13 @@ export const MarketResearchDtoSchema = z.object({
 
 export const ReportAgentDtoSchema = z.object({
   auditMetadata: z.object({
-    propertyAddress: z.string().describe("Address of the property, if available"),
+    propertyAddress: z
+      .string()
+      .describe("Address of the property, if available"),
     unitCount: z.number().describe("Number of units in the property"),
-    location: z.string().describe("Location of the property, e.g., 'London Zone 2'"),
+    location: z
+      .string()
+      .describe("Location of the property, e.g., 'London Zone 2'"),
     postcode: z.string().describe("Postcode of the property if available"),
     auditPeriod: z.object({
       startDate: z.string(),
@@ -428,10 +431,12 @@ export const UIRouterResponseSchema = z.object({
       "none",
     ])
     .describe("Type of UI component to render"),
-  uiComponentData: z.record(z.string(), z.any()).describe(
-    "Component-specific data structured according to uiComponent type. " +
-    "Router Phase 2 must populate ALL required fields as specified in router_phase2.md for each component type."
-  ),
+  uiComponentData: z
+    .record(z.string(), z.any())
+    .describe(
+      "Component-specific data structured according to uiComponent type. " +
+        "Router Phase 2 must populate ALL required fields as specified in router_phase2.md for each component type.",
+    ),
 });
 
 export type RouterResponse = z.infer<typeof RouterResponseSchema>;

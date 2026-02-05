@@ -1,6 +1,4 @@
 import z from "zod";
-import { ParsedLineItemSchema } from "./document-parser.schema";
-import { DocumentParserDtoSchema } from "./router-response.schema";
 
 export const RequiredListingSchema = z.object({
   listingName: z.string().describe("Name of the required listing/schedule"),

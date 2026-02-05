@@ -1,9 +1,6 @@
 import fs from "node:fs";
 import { z } from "zod";
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
-import { logger } from "firebase-functions";
-import { BaseAgent } from "./base-agent";
-import { AgentContext } from "../types/internal.types";
 import { getConfig } from "../config/environment";
 import {
   DocumentParserOutputSchema,
@@ -381,11 +378,11 @@ export const getExampleDocumentOutput = (
       lineItems: [
         {
           name: "Employment Contract - Estate Manager",
-          amount: 45520, // ❌ DISCREPANCY: Contract shows £40,000 base + £5,520 NI = £45,520
+          amount: 45520,
           category: "Management & Administration",
           year: 2024,
           notes:
-            "EMP-001 | Contract Date: 2023-11-15 | Employee Name: John Smith | Role: Estate Manager | Contract Term: Permanent | Annual Salary: £40,000 | Employer NI (13.8%): £5,520 | Total Employment Cost: £45,520 | Site Allocation: 100% (Clause 3.2: Employee shall work exclusively at 800-unit residential estate) | Start Date: 2024-01-01 | Signed: Employee & Managing Agent",
+            "EMP-001 | Contract Date: 2023-11-15 | Employee Name: Estate Manager Name | Role: Estate Manager | Contract Term: Permanent | Annual Salary: £40,000 | Employer NI (13.8%): £5,520 | Total Employment Cost: £45,520 | Site Allocation: 100% (Clause 3.2: Employee shall work exclusively at 800-unit residential estate) | Start Date: 2024-01-01 | Signed: Employee & Managing Agent",
         },
       ],
       totalAmount: 45520,

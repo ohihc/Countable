@@ -1,5 +1,5 @@
 import { getConfig } from "./config/environment";
-import { GoogleGenAI, Interactions } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 import fs from "node:fs";
 import { z } from "zod";
 import {
@@ -8,22 +8,17 @@ import {
   ReportAgentDtoSchema,
   MarketResearchDtoSchema,
   PlanningAgentDtoSchema,
-  RouterResponseSchema,
   StandardsAgentDtoSchema,
   TestingAgentDtoSchema,
   UIRouterResponseSchema,
 } from "./types/router-response.schema";
-import { DocumentParserOutputSchema } from "./types/document-parser.schema";
 import { plan } from "./agents/planning-agent";
 import { executeStandardsAgent } from "./agents/standards-agent";
 import { executeLegalDocumentAgent } from "./agents/legal-document-agent";
 import { executeTestingAgent } from "./agents/testing-agent";
 import { conductMarketResearch } from "./agents/market-research-agent";
 import { generateFinalReport } from "./agents/report-agent";
-import {
-  getExampleDocumentOutput,
-  parseDocument,
-} from "./agents/document-parser";
+import { parseDocument } from "./agents/document-parser";
 
 type OrchestrateDto = {
   payload?: {
