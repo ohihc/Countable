@@ -156,6 +156,15 @@ export const AuditDetailPage = () => {
             agentUpdates,
           });
           setLatestMessage(update.data.message || "");
+
+          if (
+            update.data?.action === "render_ui" &&
+            update.data?.uiComponent === "final_report"
+          ) {
+            await updateSession(sessionId, {
+              status: SessionStatus.Completed,
+            });
+          }
         },
         onComplete: async (response: any) => {
           console.log("[Audit] Streaming completed");
@@ -164,10 +173,6 @@ export const AuditDetailPage = () => {
           });
           setIsAuditing(false);
           console.log("[Audit] Final response:", response);
-          localStorage.setItem(
-            [...response.events].pop()?.interactionId || "none",
-            JSON.stringify(response),
-          );
         },
         onError: async (error) => {
           console.error("[Audit] Error:", error);
