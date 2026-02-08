@@ -100,6 +100,7 @@ export const auditMock = onCall(
     memory: "1GiB",
     region: "us-central1",
     cors: true,
+    invoker: "public",
   },
   async (request, response) => {
     let mockData;
@@ -123,9 +124,6 @@ export const auditMock = onCall(
       case "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXSXFXQ2FhX2lNS2k2eE44UG9JTFlxUTA":
         mockData = phase5_2_Mocks;
         break;
-      // case "v1_ChdFR0pfYWZHS0RKRzFuc0VQdEpyWXlRVRIXUEhoX2FZNlVIWXVXMjhvUDdfWGw4UVk":
-      //   mockData = phase5_3_Mocks;
-      //   break;
       case "v1_ChcycUtDYVlheklPR1cyOG9QeFBDNWdBMBIXa0tpQ2FaaUVNdm45eE44UC01UFkwUVk":
         mockData = phase6Mocks;
         break;
@@ -137,10 +135,13 @@ export const auditMock = onCall(
 
     if (request.acceptsStreaming) {
       for (const event of mockData.result.events) {
-        const random = Math.floor(Math.random() * (3 - 1 + 1) + 1);
+        const random = Math.floor(Math.random() * (2 - 1 + 1) + 1);
         console.log(`Sending mock event after ${random}s delay...`);
         await new Promise((resolve) => setTimeout(resolve, random * 1000));
-        response?.sendChunk(event);
+        response?.sendChunk({
+          ...event,
+          datetime: new Date().toISOString(),
+        });
       }
     }
 
