@@ -26,8 +26,6 @@ export const HistoryMenu = () => {
         borderRightWidth: 1,
         borderRightStyle: "solid",
         borderColor: "divider",
-        // height: "calc(100vh - 266px)",
-        // overflowY: "auto",
       }}
       component="nav"
       aria-labelledby="history-menu"
@@ -65,7 +63,7 @@ export const HistoryMenu = () => {
                     variant="caption"
                     display="block"
                   >
-                    {session.createdAt.toLocaleDateString()} •{" "}
+                    {session.createdAt && `${new Date(session.createdAt).toLocaleDateString()} • `}
                     {session.files.length} file(s)
                   </Typography>
                   <Typography

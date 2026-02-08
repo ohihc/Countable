@@ -19,11 +19,11 @@ interface UseAuditSessionReturn {
   createSession: () => Promise<string | null>;
   addDocuments: (
     sessionId: string,
-    files: LocalFileReference[]
+    files: LocalFileReference[],
   ) => Promise<void>;
   updateSession: (
     sessionId: string,
-    updates: Partial<AuditSession>
+    updates: Partial<AuditSession>,
   ) => Promise<void>;
   updateStatus: (sessionId: string, status: SessionStatus) => Promise<void>;
   deleteSession: (sessionId: string) => Promise<void>;
@@ -33,12 +33,9 @@ interface UseAuditSessionReturn {
   saveSessionFiles: (sessionId: string, files: File[]) => Promise<void>;
   loadSessionFiles: (
     sessionId: string,
-    handled?: boolean
+    handled?: boolean,
   ) => Promise<File[] | null>;
-  markFilesAsHandled: (
-    sessionId: string,
-    fileNames: string[]
-  ) => Promise<void>;
+  markFilesAsHandled: (sessionId: string, fileNames: string[]) => Promise<void>;
 
   // States
   isLoading: boolean;
@@ -66,7 +63,7 @@ interface UseAuditSessionReturn {
  */
 export function useAuditSession(
   sessionId?: string,
-  limit = 20
+  limit = 20,
 ): UseAuditSessionReturn {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -78,19 +75,19 @@ export function useAuditSession(
         sessionId
           ? db.auditSessions.get(sessionId)
           : Promise.resolve(undefined),
-      [sessionId]
+      [sessionId],
     ) as AuditSession | undefined) ?? null;
 
   // Reactive query for all sessions (always available)
   const sessions = useLiveQuery(() =>
-    db.auditSessions.orderBy("createdAt").reverse().toArray()
+    db.auditSessions.orderBy("createdAt").reverse().toArray(),
   );
 
   // Reactive query for recent sessions (limited)
   const recentSessions = useLiveQuery(
     () =>
       db.auditSessions.orderBy("createdAt").reverse().limit(limit).toArray(),
-    [limit]
+    [limit],
   );
 
   /**
@@ -134,7 +131,7 @@ export function useAuditSession(
    */
   const addDocuments = async (
     targetSessionId: string,
-    files: LocalFileReference[]
+    files: LocalFileReference[],
   ): Promise<void> => {
     setIsLoading(true);
     setError(null);
@@ -170,7 +167,7 @@ export function useAuditSession(
    */
   const updateSession = async (
     targetSessionId: string,
-    updates: Partial<AuditSession>
+    updates: Partial<AuditSession>,
   ): Promise<void> => {
     setIsLoading(true);
     setError(null);
@@ -197,7 +194,7 @@ export function useAuditSession(
    */
   const updateStatus = async (
     targetSessionId: string,
-    status: SessionStatus
+    status: SessionStatus,
   ): Promise<void> => {
     await updateSession(targetSessionId, { status });
   };
@@ -207,7 +204,7 @@ export function useAuditSession(
    * Useful for one-time lookups without subscribing to changes
    */
   const getSessionById = async (
-    targetSessionId: string
+    targetSessionId: string,
   ): Promise<AuditSession | undefined> => {
     return db.auditSessions.get(targetSessionId);
   };
@@ -218,7 +215,7 @@ export function useAuditSession(
    */
   const saveSessionFiles = async (
     targetSessionId: string,
-    files: File[]
+    files: File[],
   ): Promise<void> => {
     try {
       if (files.length > 0) {
@@ -235,8 +232,29 @@ export function useAuditSession(
 
         await db.storedFiles.bulkPut(sessionFiles);
         console.log(
-          `[useAuditSession] ${files.length} files saved to IndexedDB`
+          `[useAuditSession] ${files.length} files saved to IndexedDB`,
         );
+
+        const existingSession = await db.auditSessions.get(targetSessionId);
+        if (existingSession) {
+          const fileReferences: LocalFileReference[] = files.map((file) => ({
+            id: crypto.randomUUID(),
+            name: file.name,
+            type: file.type,
+            size: file.size,
+            uploadedAt: new Date(),
+            handled: false,
+          }));
+
+          await db.auditSessions.update(targetSessionId, {
+            files: [...existingSession.files, ...fileReferences],
+            updatedAt: new Date(),
+          });
+
+          console.log(
+            `[useAuditSession] ${fileReferences.length} file metadata added to session`,
+          );
+        }
       }
     } catch (err) {
       const errorMessage =
@@ -255,7 +273,7 @@ export function useAuditSession(
    */
   const loadSessionFiles = async (
     targetSessionId: string,
-    handled?: boolean
+    handled?: boolean,
   ): Promise<File[] | null> => {
     try {
       let collection = db.storedFiles
@@ -277,11 +295,11 @@ export function useAuditSession(
         (storedFile) =>
           new File([storedFile.fileBlob], storedFile.fileName, {
             type: storedFile.fileType,
-          })
+          }),
       );
 
       console.log(
-        `[useAuditSession] ${files.length} files loaded from IndexedDB`
+        `[useAuditSession] ${files.length} files loaded from IndexedDB`,
       );
       return files;
     } catch (err) {
@@ -299,7 +317,7 @@ export function useAuditSession(
    */
   const markFilesAsHandled = async (
     targetSessionId: string,
-    fileNames: string[]
+    fileNames: string[],
   ): Promise<void> => {
     try {
       await db.transaction(
@@ -312,8 +330,8 @@ export function useAuditSession(
               // @ts-ignore - Compound index update
               db.storedFiles.update([targetSessionId, fileName] as any, {
                 handled: true,
-              })
-            )
+              }),
+            ),
           );
 
           // 2. Update auditSessions (metadata)
@@ -321,16 +339,16 @@ export function useAuditSession(
           const session = await db.auditSessions.get(targetSessionId);
           if (session) {
             const updatedFiles = session.files.map((f) =>
-              fileNames.includes(f.name) ? { ...f, handled: true } : f
+              fileNames.includes(f.name) ? { ...f, handled: true } : f,
             );
             await db.auditSessions.update(targetSessionId, {
               files: updatedFiles,
             });
           }
-        }
+        },
       );
       console.log(
-        `[useAuditSession] marked ${fileNames.length} files as handled`
+        `[useAuditSession] marked ${fileNames.length} files as handled`,
       );
     } catch (err) {
       const errorMessage =
