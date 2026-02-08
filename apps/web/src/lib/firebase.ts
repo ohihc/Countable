@@ -1,6 +1,10 @@
 import { initializeApp } from "firebase/app";
 import { getFunctions, connectFunctionsEmulator } from "firebase/functions";
 import { getAnalytics, isSupported } from "firebase/analytics";
+import {
+  initializeAppCheck,
+  ReCaptchaEnterpriseProvider,
+} from "firebase/app-check";
 
 // Your Firebase configuration
 const firebaseConfig = {
@@ -24,6 +28,24 @@ export const functions = getFunctions(app, "us-central1");
 export const analytics = isSupported().then((yes) =>
   yes ? getAnalytics(app) : null,
 );
+
+if (import.meta.env.DEV && import.meta.env.VITE_RECAPTCHA_SITE_KEY) {
+  console.log(
+    "⚠️ Running in development mode - enabling Firebase App Check debug mode",
+  );
+  (self as any).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+}
+
+export const appCheck =
+  import.meta.env.VITE_RECAPTCHA_SITE_KEY &&
+  initializeAppCheck(app, {
+    provider: new ReCaptchaEnterpriseProvider(
+      import.meta.env.VITE_RECAPTCHA_SITE_KEY,
+    ),
+    // Optional argument. If true, the SDK automatically refreshes App Check
+    // tokens as needed.
+    isTokenAutoRefreshEnabled: true,
+  });
 
 // Connect to Functions emulator in development
 if (import.meta.env.DEV) {
