@@ -4,14 +4,16 @@ import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
-
 import Stack from "@mui/material/Stack";
 import Button from "@mui/material/Button";
 import Alert from "@mui/material/Alert";
 import CircularProgress from "@mui/material/CircularProgress";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
+import GitHubIcon from "@mui/icons-material/GitHub";
+import DownloadIcon from "@mui/icons-material/Download";
 import { useDropzone } from "react-dropzone";
 import { useAuditSession } from "../../hooks/useAuditSession";
+import { useAnalytics } from "../../hooks/useAnalytics";
 
 export const GetStartedPage = () => {
   const [files, setFiles] = useState<File[]>([]);
@@ -41,6 +43,8 @@ export const GetStartedPage = () => {
     },
     multiple: false,
   });
+
+  const { trackEvent } = useAnalytics();
 
   const handleCreateSession = async () => {
     if (files.length === 0) return;
@@ -153,6 +157,63 @@ export const GetStartedPage = () => {
               ✨ Our AI will audit your documents and highlight any
               discrepancies or unusual charges.
             </Typography>
+
+            <Alert
+              variant="outlined"
+              severity="info"
+              sx={{
+                borderRadius: 0,
+                border: 0,
+                borderLeft: 4,
+                borderColor: "info.main",
+                maxWidth: 638,
+              }}
+            >
+              <Typography
+                variant="h5"
+                fontSize={16}
+                fontWeight={600}
+                gutterBottom
+              >
+                Demo Mode: On
+              </Typography>
+              <Typography fontSize={14} sx={{ mb: 2 }}>
+                This demo uses pre-recorded Gemini API responses for instant
+                playback and cost efficiency.
+              </Typography>
+              <Stack
+                spacing={1.5}
+                direction={{ xs: "column", sm: "row" }}
+              >
+                <Button
+                  variant="outlined"
+                  size="small"
+                  startIcon={<DownloadIcon />}
+                  href="/sample-data.zip"
+                  download="sample-data.zip"
+                  onClick={() => {
+                    trackEvent("click_download_sample_pdf");
+                  }}
+                  color="secondary"
+                >
+                  Download Sample PDF for Testing
+                </Button>
+
+                <Button
+                  variant="outlined"
+                  size="small"
+                  startIcon={<GitHubIcon />}
+                  href="https://github.com/ohihc/Countable"
+                  target="_blank"
+                  color="secondary"
+                  onClick={() => {
+                    trackEvent("click_github_link");
+                  }}
+                >
+                  Clone for Live Audits
+                </Button>
+              </Stack>
+            </Alert>
           </Stack>
         </CardContent>
       </Card>
