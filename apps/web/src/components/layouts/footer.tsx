@@ -36,6 +36,10 @@ export const Footer = () => {
               <br />
               For informational purposes only. Not legal advice.
             </Typography>
+            <Typography variant="caption" color="text.secondary">
+              This demo collects anonymous usage analytics for product
+              improvement.
+            </Typography>
           </Stack>
         </Stack>
       </Container>
