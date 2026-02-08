@@ -1,5 +1,7 @@
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
+import Chip from "@mui/material/Chip";
+import InfoIcon from "@mui/icons-material/Info";
 import type { AuditSession, SessionMetadata } from "@repo/shared-types";
 
 type AuditStatusProps = {
@@ -23,6 +25,15 @@ export const AuditStatus = ({ auditSession }: AuditStatusProps) => {
       >
         # {auditSession.id}
       </Typography>
+      {import.meta.env.VITE_MOCK_ENABLED === "true" && (
+        <Chip
+          icon={<InfoIcon />}
+          size="small"
+          color="secondary"
+          sx={{ mt: 2 }}
+          label="Demo Mode: On"
+        />
+      )}
     </Box>
   );
 };

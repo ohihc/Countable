@@ -158,62 +158,61 @@ export const GetStartedPage = () => {
               discrepancies or unusual charges.
             </Typography>
 
-            <Alert
-              variant="outlined"
-              severity="info"
-              sx={{
-                borderRadius: 0,
-                border: 0,
-                borderLeft: 4,
-                borderColor: "info.main",
-                maxWidth: 638,
-              }}
-            >
-              <Typography
-                variant="h5"
-                fontSize={16}
-                fontWeight={600}
-                gutterBottom
+            {import.meta.env.VITE_MOCK_ENABLED === "true" && (
+              <Alert
+                variant="outlined"
+                severity="info"
+                sx={{
+                  borderRadius: 0,
+                  border: 0,
+                  borderLeft: 4,
+                  borderColor: "info.main",
+                  maxWidth: 638,
+                }}
               >
-                Demo Mode: On
-              </Typography>
-              <Typography fontSize={14} sx={{ mb: 2 }}>
-                This demo uses pre-recorded Gemini API responses for instant
-                playback and cost efficiency.
-              </Typography>
-              <Stack
-                spacing={1.5}
-                direction={{ xs: "column", sm: "row" }}
-              >
-                <Button
-                  variant="outlined"
-                  size="small"
-                  startIcon={<DownloadIcon />}
-                  href="/sample-data.zip"
-                  download="sample-data.zip"
-                  onClick={() => {
-                    trackEvent("click_download_sample_pdf");
-                  }}
-                  color="secondary"
+                <Typography
+                  variant="h5"
+                  fontSize={16}
+                  fontWeight={600}
+                  gutterBottom
                 >
-                  Download Sample PDF for Testing
-                </Button>
+                  Demo Mode: On
+                </Typography>
+                <Typography fontSize={14} sx={{ mb: 2 }}>
+                  This demo uses pre-recorded Gemini API responses for instant
+                  playback and cost efficiency.
+                </Typography>
+                <Stack spacing={1.5} direction={{ xs: "column", sm: "row" }}>
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    startIcon={<DownloadIcon />}
+                    href="/sample-data.zip"
+                    download="sample-data.zip"
+                    onClick={() => {
+                      trackEvent("click_download_sample_pdf");
+                    }}
+                    color="secondary"
+                  >
+                    Download Sample PDF for Testing
+                  </Button>
 
-                <Button
-                  variant="outlined"
-                  size="small"
-                  startIcon={<GitHubIcon />}
-                  href="https://github.com/ohihc/Countable"
-                  target="_blank"
-                  color="secondary"
-                  onClick={() => {
-                    trackEvent("click_github_link");
-                  }}
-                >
-                  Clone for Live Audits
-                </Button>
-              </Stack>
-            </Alert>
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    startIcon={<GitHubIcon />}
+                    href="https://github.com/ohihc/Countable"
+                    target="_blank"
+                    color="secondary"
+                    onClick={() => {
+                      trackEvent("click_github_link");
+                    }}
+                  >
+                    Clone for Live Audits
+                  </Button>
+                </Stack>
+              </Alert>
+            )}
           </Stack>
         </CardContent>
       </Card>
