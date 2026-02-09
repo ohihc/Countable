@@ -38,8 +38,9 @@ export const GetStartedPage = () => {
       setSessionId(null); // Reset session when new files selected
     },
     accept: {
+      "image/png": [".png"],
+      "image/jpeg": [".jpg", ".jpeg"],
       "application/pdf": [".pdf"],
-      "image/*": [".png", ".jpg", ".jpeg"],
     },
     multiple: false,
   });

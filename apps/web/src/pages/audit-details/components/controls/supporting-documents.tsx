@@ -188,6 +188,7 @@ export const SupportingDocuments = ({
                       {hasAuditEvidence ? `Uploaded` : `Upload`}
                       <VisuallyHiddenInput
                         type="file"
+                        accept="image/png, image/jpeg, application/pdf"
                         onChange={(event) =>
                           handleFileUpload(event.target.files)
                         }
