@@ -219,16 +219,22 @@ export function useAuditSession(
   ): Promise<void> => {
     try {
       if (files.length > 0) {
-        // Store all files
-        const sessionFiles = files.map((file) => ({
-          sessionId: targetSessionId,
-          fileBlob: file,
-          fileName: file.name,
-          fileType: file.type,
-          fileSize: file.size,
-          storedAt: new Date(),
-          handled: false,
-        }));
+        const sessionFiles = await Promise.all(
+          files.map(async (file) => {
+            // Store raw ArrayBuffer so Safari avoids Blob/File serialization bugs
+            const arrayBuffer = await file.arrayBuffer();
+
+            return {
+              sessionId: targetSessionId,
+              fileBlob: arrayBuffer,
+              fileName: file.name,
+              fileType: file.type,
+              fileSize: file.size,
+              storedAt: new Date(),
+              handled: false,
+            };
+          }),
+        );
 
         await db.storedFiles.bulkPut(sessionFiles);
         console.log(
@@ -291,12 +297,18 @@ export function useAuditSession(
       }
 
       // Convert Blob back to File
-      const files = storedFiles.map(
-        (storedFile) =>
-          new File([storedFile.fileBlob], storedFile.fileName, {
-            type: storedFile.fileType,
-          }),
-      );
+      const files = storedFiles.map((storedFile) => {
+        const payload =
+          storedFile.fileBlob instanceof Blob
+            ? storedFile.fileBlob
+            : new Blob([storedFile.fileBlob], {
+                type: storedFile.fileType || "application/octet-stream",
+              });
+
+        return new File([payload], storedFile.fileName, {
+          type: storedFile.fileType,
+        });
+      });
 
       console.log(
         `[useAuditSession] ${files.length} files loaded from IndexedDB`,

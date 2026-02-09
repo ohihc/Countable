@@ -31,7 +31,7 @@ export interface LocalFileReference {
  */
 export interface SessionFile {
   sessionId: UUID;
-  fileBlob: Blob;
+  fileBlob: Blob | ArrayBuffer;
   fileName: string;
   fileType: string;
   fileSize: number;
